@@ -1,0 +1,77 @@
+= Editorial theme for adocBook
+
+Two themes for xref:../adocbook/index.adoc[adocBook] after the
+https://html5up.net/editorial[Editorial] design by HTML5 UP. This website uses
+them, and its previous version was based on Editorial, too.
+
+== What they look like
+
+* *Editorial Light* is white like the original. *Editorial Dark* is charcoal,
+  with the same coral. "Auto" in the theme menu picks the one that matches the
+  setting of your system.
+* Headings are in Roboto Slab, coral lines run under the menu bar and the
+  title, and the sidebar shows the chapters in capitals.
+* The title of the page is in the menu bar, after the title of the book.
+* The text uses the whole width of the window, instead of a narrow column.
+* A footer with copyright, imprint and so on sits at the bottom of the sidebar.
+  While the sidebar is closed, for example on phones, it's at the end of the
+  page.
+* On wide screens, there's more room above the menu bar, like in Editorial.
+* Printed pages are always light, with the title above the text.
+* The fonts are part of the book, so readers don't load anything from Google.
+
+== Using them
+
+The themes are a `theme` directory: copy it into your book, next to
+`book.toml`, and add this to `book.toml`:
+
+[source,toml]
+----
+[output.html]
+default-theme = "editorial-light"
+preferred-dark-theme = "editorial-dark"
+additional-css = ["theme/editorial.css"]
+----
+
+The other themes in the menu keep working, because the rules only apply while
+one of the Editorial themes is selected.
+
+The footer comes from a template in `theme/header.hbs`. It can differ by
+language:
+
+[source,html]
+----
+<template id="editorial-footer">
+{{#if (eq language "de")}}
+    <p><a href="{{ path_to_root }}impressum.html">Impressum</a></p>
+{{else}}
+    <p><a href="{{ path_to_root }}imprint.html">Imprint</a></p>
+{{/if}}
+</template>
+----
+
+On Windows, the fonts need adocBook 0.2.1 or later.
+
+== Changing them
+
+The colours, the fonts and the spacing are CSS variables. To change them, add a
+CSS file after `theme/editorial.css`, for example:
+
+[source,css]
+----
+.editorial-light, .editorial-dark {
+    --editorial-accent: #3b8bd0;   /* blue instead of coral */
+    --editorial-top-space: 3rem;   /* less room above the menu bar */
+}
+----
+
+The https://github.com/mcpride/adocbook-editorial-theme#readme[README] has
+the details.
+
+== Credits
+
+* The design is based on https://html5up.net/editorial[Editorial] by
+  https://html5up.net/[HTML5 UP], under the
+  https://html5up.net/license[Creative Commons Attribution 3.0] license.
+* Roboto Slab is under the Apache License 2.0.
+* https://github.com/mcpride/adocbook-editorial-theme[Source code on GitHub]

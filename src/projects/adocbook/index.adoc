@@ -1,0 +1,101 @@
+= adocBook
+
+adocBook macht aus AsciiDoc-Dateien ein Online-Buch mit Navigation, Suche und
+Themes. Es basiert auf https://github.com/rust-lang/mdBook[mdBook] und
+funktioniert genauso, daher gilt auch
+https://rust-lang.github.io/mdBook/[die Dokumentation von mdBook]. Ein Buch
+kann Kapitel in AsciiDoc und Markdown mischen.
+
+Diese Website ist mit adocBook gemacht.
+
+== Was es mdBook hinzufügt
+
+* Kapitel, die auf `.adoc` oder `.asciidoc` enden, werden als AsciiDoc gelesen,
+  mit Admonitions, Callouts, Includes, Dokumentattributen und Querverweisen.
+  Das Inhaltsverzeichnis ist weiterhin `SUMMARY.md`.
+* Dokumentattribute für alle Kapitel stehen in `book.toml`.
+* `include::` liest nur Dateien im Verzeichnis des Buchs, solange du den Safe
+  Mode nicht änderst.
+* Das Attribut `env-adocbook` ist gesetzt, sodass `ifdef::env-adocbook[]`
+  Inhalte markieren kann, die nur in adocBook erscheinen sollen.
+* Ein Buch kann mehrsprachig sein. Die Übersetzung eines Kapitels liegt neben
+  dem Original, etwa `intro.de.adoc`, und jede Seite verlinkt auf dieselbe Seite
+  in den anderen Sprachen. Beschriftungen, Tooltips und die Suche sind in der
+  Sprache des Buchs, sofern adocBook eine Übersetzung dafür hat; bisher ist das
+  Deutsch.
+
+Alles andere kommt von mdBook: die Seitenleiste mit den Kapiteln, die Suche,
+die Themes, die Druckansicht und die Seiten, die sich beim Schreiben
+aktualisieren.
+
+== Erste Schritte
+
+Lade adocBook für Windows oder Linux aus dem
+https://github.com/mcpride/adocbook/releases/latest[neuesten Release] herunter
+und entpacke es in ein Verzeichnis, das in deinem `PATH` liegt. Oder baue es mit
+Cargo, wofür du https://www.rust-lang.org/tools/install[Rust] 1.88 oder neuer
+brauchst:
+
+[source,sh]
+----
+cargo install --locked adocbook
+----
+
+Dann lege ein Buch an und öffne es im Browser:
+
+[source,sh]
+----
+adocbook init my-book
+adocbook serve my-book --open
+----
+
+Die Seiten aktualisieren sich, sobald du eine Änderung speicherst.
+`adocbook build my-book` schreibt nur die HTML-Dateien.
+
+== Ein Buch in AsciiDoc
+
+`SUMMARY.md` listet die Kapitel auf, in Markdown wie bei mdBook:
+
+[source,markdown]
+----
+# Summary
+
+- [Introduction](intro.adoc)
+- [Installation](install.adoc)
+----
+
+Ein Kapitel ist ein normales AsciiDoc-Dokument:
+
+[source,asciidoc]
+----
+= Introduction
+
+This book is about {product}.
+
+TIP: Read the chapters in order.
+----
+
+Attribute wie `product` lassen sich in `book.toml` für alle Kapitel setzen:
+
+[source,toml]
+----
+[asciidoc.attributes]
+product = "adocBook"
+----
+
+== Wie es funktioniert
+
+adocBook ist in Rust geschrieben. Es nutzt die Crates von mdBook zum Laden des
+Buchs, für die Kommandozeile und die Suche, dazu einen Fork des HTML-Renderers
+von mdBook, der AsciiDoc ergänzt.
+https://github.com/asciidoc-rs/asciidoc-html5[asciidoc-html5] wandelt das
+AsciiDoc in HTML um.
+
+== Links
+
+* https://github.com/mcpride/adocbook[Quellcode auf GitHub], unter der
+  MPL-2.0-Lizenz, wie mdBook
+* https://crates.io/crates/adocbook[adocBook auf crates.io]
+* https://mcpride.github.io/adocbook/[Beispielbuch], auf Englisch und Deutsch
+* xref:../adocbook-editorial-theme/index.adoc[Editorial-Theme für adocBook], das
+  Theme dieser Website

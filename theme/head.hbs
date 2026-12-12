@@ -1,0 +1,109 @@
+<script>
+    // 1. Adds "Editorial Light" and "Editorial Dark" to the theme menu, below
+    //    "Auto". book.js only accepts the themes that are in the menu when it
+    //    starts, so the entries have to be there before.
+    // 2. Puts the title of the page in the menu bar, after the title of the
+    //    book. editorial.css then hides it in the page, except when printing.
+    //    Other themes keep the menu bar as it was.
+    // 3. Puts the footer from theme/header.hbs at the end of the sidebar and
+    //    at the end of the page. editorial.css shows the one at the end of the
+    //    page only while the sidebar is closed.
+    // 1 and 2 happen while the page loads, so nothing jumps afterwards.
+    (function () {
+        const themes = [
+            ['editorial-light', 'Editorial Light'],
+            ['editorial-dark', 'Editorial Dark'],
+        ];
+        // false leaves the title of the page where it is.
+        const titleInMenuBar = true;
+        // The page with all chapters for printing keeps all its titles.
+        const isPrintPage = {{#if is_print}}true{{else}}false{{/if}};
+
+        function addThemes() {
+            if (document.getElementById('mdbook-theme-' + themes[0][0])) {
+                return true;
+            }
+            const list = document.getElementById('mdbook-theme-list');
+            const auto = document.getElementById('mdbook-theme-default_theme');
+            if (!list || !auto) {
+                return false;
+            }
+            const next = auto.parentElement.nextSibling;
+            for (const [id, name] of themes) {
+                const item = document.createElement('li');
+                item.setAttribute('role', 'none');
+                const button = document.createElement('button');
+                button.setAttribute('role', 'menuitem');
+                button.className = 'theme';
+                button.id = 'mdbook-theme-' + id;
+                button.textContent = name;
+                item.appendChild(button);
+                list.insertBefore(item, next);
+            }
+            return true;
+        }
+
+        function moveTitle() {
+            const title = document.querySelector('.content main > h1:first-child');
+            const menuTitle = document.querySelector('#mdbook-menu-bar .menu-title');
+            // Wait until the whole title is there.
+            if (!title || !menuTitle || (!title.nextSibling && document.readyState === 'loading')) {
+                return false;
+            }
+            const book = document.createElement('span');
+            book.className = 'editorial-book-title';
+            book.textContent = menuTitle.textContent.trim();
+            const text = title.textContent.trim();
+            if (text && text !== book.textContent) {
+                // First, like in the title of the window. editorial.css shows
+                // the title of the book in front of it.
+                const page = document.createElement('span');
+                page.className = 'editorial-page-title';
+                page.textContent = text;
+                menuTitle.replaceChildren(page, book);
+            }
+            return true;
+        }
+
+        function addFooters() {
+            const template = document.getElementById('editorial-footer');
+            if (!template) {
+                return;
+            }
+            const places = [
+                ['sidebar', document.querySelector('#mdbook-sidebar .sidebar-scrollbox')],
+                ['page', document.getElementById('mdbook-content')],
+            ];
+            for (const [name, place] of places) {
+                if (place) {
+                    const footer = document.createElement('footer');
+                    footer.className = 'editorial-footer editorial-footer-' + name;
+                    footer.appendChild(template.content.cloneNode(true));
+                    place.appendChild(footer);
+                }
+            }
+        }
+
+        const moveTheTitle = titleInMenuBar && !isPrintPage;
+        if (moveTheTitle) {
+            document.documentElement.classList.add('editorial-title-in-menu-bar');
+        }
+        let themesAdded = false;
+        let titleMoved = !moveTheTitle;
+        const observer = new MutationObserver(function () {
+            themesAdded = themesAdded || addThemes();
+            titleMoved = titleMoved || moveTitle();
+            if (themesAdded && titleMoved) {
+                observer.disconnect();
+            }
+        });
+        observer.observe(document, { childList: true, subtree: true });
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!titleMoved) {
+                moveTitle();
+            }
+            observer.disconnect();
+            addFooters();
+        });
+    })();
+</script>

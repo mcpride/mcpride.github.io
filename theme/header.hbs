@@ -1,0 +1,15 @@
+{{!--
+    The footer of the book. theme/head.hbs puts it at the end of the sidebar,
+    and at the end of the page while the sidebar is closed. Links to pages of
+    the book start with {{ path_to_root }}, for example
+    <a href="{{ path_to_root }}imprint.html">Imprint</a>.
+--}}
+<template id="editorial-footer">
+{{#if (eq language "de")}}
+    <p>© 2026 Marco Stolze (alias "mcpride").<br>Alle Rechte vorbehalten.</p>
+    <p><a href="{{ path_to_root }}impressum.html">Impressum</a></p>
+{{else}}
+    <p>© 2026 Marco Stolze (alias "mcpride").<br>All rights reserved.</p>
+    <p><a href="{{ path_to_root }}impressum.html">Imprint</a></p>
+{{/if}}
+</template>

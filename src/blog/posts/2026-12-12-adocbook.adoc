@@ -1,0 +1,102 @@
+= Rust trifft AsciiDoc – warum ich adocBook gebaut habe
+:author: mcpride
+:revdate: 2026-12-12
+:description: wie aus Rust und AsciiDoc ein eigenes Werkzeug wurde.
+:page-collection: blog
+:page-tags: adocbook, mdbook, rust
+:toc: preamble
+:toc-title: Inhaltsverzeichnis
+
+_12. Dezember 2026_
+
+Hier war es lange still, mein letzter Beitrag ist von 2020. Jetzt ist die Seite
+neu, und gebaut ist sie mit einem Werkzeug, das ich selbst geschrieben habe:
+xref:../../projects/adocbook/index.adoc[adocBook]. Wie es dazu kam? Kurz gesagt:
+Ich habe zwei Dinge schätzen gelernt und wollte sie zusammenbringen.
+
+== AsciiDoc: im Job schätzen gelernt
+
+Für Dokumentation habe ich lange Markdown genommen, auch für die Beiträge auf
+dieser Seite. Für eine README oder einen kurzen Artikel reicht das völlig.
+
+Im Job bin ich dann bei AsciiDoc gelandet, und inzwischen möchte ich es nicht
+mehr missen. Auf den ersten Blick sieht es aus wie Markdown, aber es bringt
+mit, was längere Dokumentation braucht:
+
+* Hinweisblöcke wie `NOTE`, `TIP` oder `WARNING`, die man beim Lesen nicht
+  übersieht,
+* Includes, die Texte und Codebeispiele aus anderen Dateien einbinden, statt
+  sie zu kopieren,
+* Attribute als Platzhalter, etwa für Produktnamen und Versionsnummern,
+* Querverweise zwischen Dokumenten,
+* Callouts, die einzelne Zeilen eines Codebeispiels erklären,
+* Inhalte, die nur unter bestimmten Bedingungen erscheinen.
+
+Das alles gehört zur Sprache selbst. Bei Markdown kann dagegen jeder Dialekt
+etwas anderes, und was auf GitHub funktioniert, funktioniert woanders oft
+nicht.
+
+== Rust: neu entdeckt und begeistert
+
+Das Zweite ist für mich neu: Rust. Ich komme aus der C#-Welt und hätte nicht
+gedacht, dass mir eine neue Sprache noch so viel Spaß machen kann. Ein paar
+Dinge haben mich besonders überzeugt:
+
+* *Der Compiler ist streng, aber hilfsbereit.* Seine Fehlermeldungen sagen
+  nicht nur, was falsch ist, sondern oft auch, wie man es behebt. Mit dem
+  Borrow Checker ringt man anfangs, dafür gibt es keine
+  `NullReferenceException` und keine Data Races.
+* *Typen, die mitdenken.* Enums tragen Daten, `match` muss alle Fälle abdecken,
+  und `Option` und `Result` zeigen, wo etwas fehlen oder schiefgehen kann.
+* *Cargo erledigt alles.* Bauen, testen, formatieren, Lints mit Clippy,
+  Abhängigkeiten, Veröffentlichen auf crates.io: ein Werkzeug für alles.
+* *Am Ende steht ein einzelnes Programm.* Keine Laufzeitumgebung, kein Ruby,
+  kein Node.js, keine JVM: herunterladen, entpacken, starten. Schnell ist es
+  außerdem.
+
+Der Spruch „Wenn es kompiliert, läuft es“ stimmt erstaunlich oft.
+
+== Beides zusammenbringen
+
+Was lag also näher, als beides zu verbinden?
+
+Für Markdown gibt es https://github.com/rust-lang/mdBook[mdBook], das Werkzeug,
+mit dem auch das offizielle Rust-Buch gebaut ist. Es macht aus einem
+Verzeichnis voller Kapitel ein Online-Buch mit Seitenleiste, Suche und Themes,
+und beim Schreiben aktualisieren sich die Seiten im Browser. Nur kennt es eben
+nur Markdown.
+
+Für AsciiDoc gibt es Asciidoctor, das Ruby braucht (oder Java bzw. JavaScript
+in seinen anderen Varianten), und für ganze Dokumentations-Websites Antora.
+Beides sind gute Werkzeuge. Ich wollte aber etwas so Schlichtes wie mdBook:
+ein Verzeichnis, eine `SUMMARY.md`, ein Befehl.
+
+Die Bausteine dafür gab es in Rust schon: Das Projekt
+https://github.com/asciidoc-rs[asciidoc-rs] hat einen AsciiDoc-Parser und
+einen HTML-Konverter. adocBook ist ein Fork von mdBook, der Kapitel mit der
+Endung `.adoc` an diese Bausteine gibt und alles andere von mdBook übernimmt.
+Markdown-Kapitel funktionieren weiter, ein Buch kann beides mischen.
+
+Unterwegs ist einiges dazugekommen:
+
+* *Mehrsprachige Bücher.* Die Übersetzung liegt als `intro.de.adoc` neben
+  `intro.adoc`. Mehrsprachigkeit war mir schon 2018 wichtig, als ich die alte
+  Seite ohne Plugin mit Jekyll zweisprachig gemacht habe. Jetzt kann das
+  Werkzeug es von selbst.
+* *Kapitel außerhalb der Navigation,* wie das Impressum dieser Seite. Diese
+  Seite ist mein eigener Testfall, und was mir hier fehlt, baue ich in
+  adocBook ein.
+* *Fertige Programme* für Windows und Linux, und
+  `cargo install --locked adocbook` für alle, die Rust installiert haben.
+* Das Editorial-Design meiner alten Seite, jetzt als
+  xref:../../projects/adocbook-editorial-theme/index.adoc[Theme für adocBook].
+
+== Ausprobieren
+
+Wenn du Dokumentation in AsciiDoc schreibst und sie als Online-Buch
+veröffentlichen willst, probier adocBook aus. Wie du anfängst, steht auf der
+xref:../../projects/adocbook/index.adoc[Projektseite], und das
+https://mcpride.github.io/adocbook/de/[Beispielbuch] zeigt, wie das Ergebnis
+aussieht. Der Quellcode liegt auf https://github.com/mcpride/adocbook[GitHub],
+unter der MPL-2.0 wie mdBook. Über Feedback, Issues und Pull Requests freue ich
+mich.

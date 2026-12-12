@@ -1,0 +1,90 @@
+// The list of all posts, included by index.adoc, tags.adoc and their
+// translations. The posts are the chapters with `:page-collection: blog`, or
+// `collection: blog` in Markdown. The text after the date is their description.
+// Drafts are only in the book while it's served with `adocbook serve`.
+++++
+<ul id="posts"></ul>
+<script type="module">
+  const response = await fetch(path_to_root + 'content-collections.json');
+  const { entries } = await response.json();
+  const posts = entries.filter(post => post.collection === 'blog');
+  const lang = document.documentElement.lang;
+  const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' });
+
+  function postItem(post) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = path_to_root + post.url;
+    link.textContent = post.title;
+    item.append(link, post.draft ? ' (draft)' : '');
+    if (post.date) {
+      const day = document.createElement('em');
+      day.textContent = date.format(new Date(post.date));
+      item.append(document.createElement('br'), day);
+    }
+    if (post.description) {
+      item.append(' – ' + post.description);
+    }
+    return item;
+  }
+
+  function showPosts(posts) {
+    document.getElementById('posts').replaceChildren(...posts.map(postItem));
+  }
+
+  // Lists the tags. The posts are those with the tag in the address, like
+  // tags.html#rust.
+  function showTags(list) {
+    const postsByTag = new Map();
+    for (const post of posts) {
+      for (const tag of new Set(post.tags.map(tag => tag.toLowerCase()))) {
+        postsByTag.set(tag, [...(postsByTag.get(tag) ?? []), post]);
+      }
+    }
+    const counts = [...postsByTag.values()].map(posts => posts.length);
+    const min = Math.min(...counts);
+    const max = Math.max(...counts);
+    const links = new Map();
+    for (const tag of [...postsByTag.keys()].sort(new Intl.Collator(lang).compare)) {
+      const count = postsByTag.get(tag).length;
+      const link = document.createElement('a');
+      link.href = '#' + encodeURIComponent(tag);
+      link.textContent = `${tag} (${count})`;
+      // The tags with the most posts are twice as large as those with the fewest.
+      link.style.fontSize = `${1 + (count - min) / (max - min || 1)}em`;
+      const item = document.createElement('li');
+      item.append(link);
+      list.append(item);
+      links.set(tag, link);
+    }
+
+    const heading = document.createElement('h2');
+    function showTag() {
+      let selected;
+      for (const [tag, link] of links) {
+        const isSelected = link.hash === location.hash;
+        link.ariaCurrent = isSelected ? 'true' : null;
+        if (isSelected) {
+          selected = tag;
+        }
+      }
+      heading.textContent = selected ?? '';
+      if (selected) {
+        list.after(heading);
+      } else {
+        heading.remove();
+      }
+      showPosts(postsByTag.get(selected) ?? []);
+    }
+    window.addEventListener('hashchange', showTag);
+    showTag();
+  }
+
+  const tagList = document.getElementById('tags');
+  if (tagList) {
+    showTags(tagList);
+  } else {
+    showPosts(posts);
+  }
+</script>
+++++

@@ -1,0 +1,748 @@
+/* Editorial themes for adocBook
+
+   Two themes after the "Editorial" design by HTML5 UP
+   (https://html5up.net/editorial): headings in Roboto Slab, coral lines under
+   the title, a sidebar with the chapters in capitals. "editorial-light" is
+   white like the original, "editorial-dark" is the same in dark grey.
+
+   To use them, put this in book.toml:
+
+       [output.html]
+       default-theme = "editorial-light"
+       preferred-dark-theme = "editorial-dark"
+       additional-css = ["theme/editorial.css"]
+
+   theme/head.hbs adds both themes to the theme menu, puts the title of the
+   page in the menu bar and the footer from theme/header.hbs in the sidebar;
+   theme/fonts/ holds Roboto Slab. Except for the footer, all rules here only
+   apply while one of the two themes is selected, so the other themes in the
+   menu keep working. */
+
+/* Roboto Slab, Apache License 2.0 (fonts/ROBOTO-SLAB-LICENSE.txt). It is part
+   of the book, so readers don't load anything from Google. */
+@font-face {
+    font-family: "Roboto Slab";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('{{ resource "fonts/roboto-slab-v36-all-charsets-regular.woff2" }}') format("woff2");
+}
+@font-face {
+    font-family: "Roboto Slab";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('{{ resource "fonts/roboto-slab-v36-all-charsets-700.woff2" }}') format("woff2");
+}
+
+/* Colours of the light theme. The dark theme uses them too when it's printed,
+   because browsers don't print backgrounds. */
+
+.editorial-light,
+.editorial-dark {
+    --editorial-heading-font: "Roboto Slab", serif;
+    /* The heading above the chapters in the sidebar; none hides it */
+    --editorial-toc-title: "Contents";
+    --sidebar-target-width: 320px;
+    /* adocBook makes the text at most 750px wide; here it uses the whole
+       width. A width like 1200px limits it again. */
+    --content-max-width: none;
+    /* Space above the menu bar and between it and the text, on screens that
+       are wide enough for the sidebar */
+    --editorial-top-space: 6rem;
+    --editorial-title-space: 4rem;
+
+    /* The colours of Editorial */
+    --editorial-accent: #f56a6a;
+    --editorial-accent-text: #c93a3a; /* darker, so that links are easy to read */
+    --editorial-heading: #1d2e3f;
+    --editorial-muted: #9fa3a6;
+    --editorial-border: rgba(210, 215, 217, 0.75);
+    --editorial-code-bg: rgba(230, 235, 237, 0.25);
+    --editorial-pre-bg: #f9fafa;
+    --editorial-shadow: rgba(159, 163, 166, 0.25);
+    --editorial-selection: rgba(245, 106, 106, 0.25);
+    --editorial-copy: #7f888f;
+
+    /* Line and background of notes, tips, … */
+    --editorial-note: #52adc8;
+    --editorial-note-bg: #eef7fa;
+    --editorial-tip: #62c462;
+    --editorial-tip-bg: #eff9ef;
+    --editorial-important: #1d2e3f;
+    --editorial-important-bg: #f5f6f6;
+    --editorial-warning: #f89406;
+    --editorial-warning-bg: #fef4e6;
+    --editorial-caution: #ee5f5b;
+    --editorial-caution-bg: #fdefef;
+
+    --bg: #ffffff;
+    --fg: #3d4449;
+
+    --sidebar-bg: #f5f6f7;
+    --sidebar-fg: #5f6264;
+    --sidebar-non-existant: var(--editorial-muted);
+    --sidebar-active: var(--editorial-accent-text);
+    --sidebar-spacer: var(--editorial-border);
+
+    --scrollbar: #c3c7ca;
+
+    /* Coral like the icons in the header of Editorial */
+    --icons: var(--editorial-accent);
+    --icons-hover: var(--editorial-accent-text);
+
+    --links: var(--editorial-accent-text);
+
+    --inline-code-color: var(--editorial-heading);
+
+    --theme-popup-bg: #ffffff;
+    --theme-popup-border: #dde1e3;
+    --theme-hover: #f5f6f7;
+
+    --quote-bg: #f5f6f6;
+    --quote-border: #dde1e3;
+
+    --warning-border: #f89406;
+
+    --table-border-color: #e3e6e8;
+    --table-header-bg: #eff1f2;
+    --table-alternate-bg: #f9fafa;
+
+    --searchbar-border-color: #dde1e3;
+    --searchbar-bg: #ffffff;
+    --searchbar-fg: #3d4449;
+    --searchbar-shadow-color: var(--editorial-accent);
+    --searchresults-header-fg: #7f888f;
+    --searchresults-border-color: #dde1e3;
+    --searchresults-li-bg: #f5f6f7;
+    --search-mark-bg: #fcd2d2;
+
+    --color-scheme: light;
+
+    /* Turn the black copy icon grey (#7f888f), and coral when the mouse is on it */
+    --copy-button-filter: invert(58%) sepia(3%) saturate(1173%) hue-rotate(164deg) brightness(92%) contrast(86%);
+    --copy-button-filter-hover: invert(84%) sepia(54%) saturate(4180%) hue-rotate(308deg) brightness(85%) contrast(131%);
+
+    --footnote-highlight: var(--editorial-accent);
+
+    --overlay-bg: rgba(200, 200, 205, 0.4);
+
+    /* Text colours of the notices */
+    --blockquote-note-color: #316878;
+    --blockquote-tip-color: #3b763b;
+    --blockquote-important-color: #1d2e3f;
+    --blockquote-warning-color: #955904;
+    --blockquote-caution-color: #8f3937;
+
+    --sidebar-header-border-color: var(--editorial-accent);
+}
+.editorial-light:where(:lang(de)),
+.editorial-dark:where(:lang(de)) {
+    --editorial-toc-title: "Inhalt";
+}
+
+/* Colours of the dark theme: charcoal, with coral */
+
+@media not print {
+    .editorial-dark {
+        --editorial-accent-text: #f56a6a; /* easy to read on charcoal */
+        --editorial-heading: #eeeff0;
+        --editorial-muted: #80878d;
+        --editorial-border: rgba(200, 205, 210, 0.16);
+        --editorial-code-bg: rgba(200, 205, 210, 0.08);
+        --editorial-pre-bg: #1e2123;
+        --editorial-shadow: rgba(0, 0, 0, 0.35);
+        --editorial-selection: rgba(245, 106, 106, 0.35);
+        --editorial-copy: #868d93;
+
+        --editorial-note-bg: rgba(82, 173, 200, 0.12);
+        --editorial-tip-bg: rgba(98, 196, 98, 0.12);
+        --editorial-important: #a7adb2;
+        --editorial-important-bg: rgba(167, 173, 178, 0.12);
+        --editorial-warning-bg: rgba(248, 148, 6, 0.12);
+        --editorial-caution-bg: rgba(238, 95, 91, 0.12);
+
+        --bg: #161819;
+        --fg: #c8cccf;
+
+        --sidebar-bg: #232628;
+        --sidebar-fg: #a7adb2;
+        --sidebar-non-existant: #5c6266;
+
+        --scrollbar: #44494d;
+
+        --icons-hover: #f89a9a;
+
+        --theme-popup-bg: #232628;
+        --theme-popup-border: #383c40;
+        --theme-hover: #2d3134;
+
+        --quote-bg: #1e2123;
+        --quote-border: #383c40;
+
+        --table-border-color: #2a2e31;
+        --table-header-bg: #232628;
+        --table-alternate-bg: #1b1d1f;
+
+        --searchbar-border-color: #383c40;
+        --searchbar-bg: #232628;
+        --searchbar-fg: #eeeff0;
+        --searchresults-header-fg: #868d93;
+        --searchresults-border-color: #383c40;
+        --searchresults-li-bg: #232628;
+        --search-mark-bg: #f2a5a5;
+
+        --color-scheme: dark;
+
+        /* Turn the black copy icon grey (#868d93) */
+        --copy-button-filter: invert(56%) sepia(7%) saturate(371%) hue-rotate(166deg) brightness(98%) contrast(86%);
+
+        --overlay-bg: rgba(0, 0, 0, 0.5);
+
+        --blockquote-note-color: #7fc4d8;
+        --blockquote-tip-color: #8bd48b;
+        --blockquote-important-color: #eeeff0;
+        --blockquote-warning-color: #fbb04c;
+        --blockquote-caution-color: #f58a87;
+    }
+}
+
+html:is(.editorial-light, .editorial-dark) ::selection {
+    background-color: var(--editorial-selection);
+}
+
+/* Menu bar: the coral line under the header of Editorial */
+
+html:is(.editorial-light, .editorial-dark) #mdbook-menu-bar {
+    border-block-end: 5px solid var(--editorial-accent);
+}
+html:is(.editorial-light, .editorial-dark) .menu-title {
+    color: var(--editorial-heading);
+    font-family: var(--editorial-heading-font);
+    font-size: 2rem;
+    font-weight: 700;
+}
+/* The title of the page in the menu bar (theme/head.hbs puts it there), with
+   the title of the book in front of it, smaller. Other themes only show the
+   title of the book.
+   The title of the page comes first in the HTML and the row is reversed, so
+   when both don't fit, the title of the book wraps into a second line, which
+   is cut off. A title of the page that is too long on its own ends with "…". */
+.menu-title .editorial-page-title {
+    display: none;
+}
+html:is(.editorial-light, .editorial-dark) .menu-title:has(> .editorial-page-title) {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    justify-content: center;
+    align-items: baseline;
+    align-content: flex-start;
+    height: var(--menu-bar-height);
+}
+html:is(.editorial-light, .editorial-dark) .menu-title > span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html:is(.editorial-light, .editorial-dark) .menu-title .editorial-page-title + .editorial-book-title {
+    flex: none;
+    color: var(--fg);
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+html:is(.editorial-light, .editorial-dark) .menu-title .editorial-page-title + .editorial-book-title::after {
+    content: "/";
+    margin-inline: 0.4em;
+    color: var(--editorial-accent);
+    font-size: 1.25em;
+}
+/* The title in the page is hidden then. It's printed, because the menu bar
+   isn't. */
+@media not print {
+    html.editorial-title-in-menu-bar:is(.editorial-light, .editorial-dark) .content main > h1:first-child {
+        display: none;
+    }
+}
+
+html:is(.editorial-light, .editorial-dark) .right-buttons .language-link {
+    font-family: var(--editorial-heading-font);
+    letter-spacing: 0.075em;
+}
+
+/* Space at the top, like in Editorial, where the screen is wide enough for
+   the sidebar. The menu bar stays at the top once it's there: book.js, which
+   otherwise hides it while scrolling down, expects it at the top of the page. */
+@media only screen and (min-width: 1080px) {
+    html:is(.editorial-light, .editorial-dark) .page {
+        padding-block-start: var(--editorial-top-space);
+    }
+    html:is(.editorial-light, .editorial-dark) #mdbook-menu-bar {
+        position: sticky;
+        top: 0 !important;
+    }
+    html:is(.editorial-light, .editorial-dark) .content main {
+        padding-block-start: var(--editorial-title-space);
+    }
+    /* The panels with the arrows to the previous and next chapter start below
+       the menu bar, where it is once it stays at the top (with its 5px line).
+       Before that, the menu bar is lower and covers them; its shadow covers
+       the 5px between. */
+    html:is(.editorial-light, .editorial-dark) .nav-chapters {
+        top: calc(var(--menu-bar-height) + 5px);
+    }
+    html:is(.editorial-light, .editorial-dark) #mdbook-menu-bar {
+        box-shadow: 0 -5px 0 var(--bg);
+    }
+}
+
+/* The arrows to the previous and next chapter and the copy button are quieter. */
+html:is(.editorial-light, .editorial-dark) .nav-chapters,
+html:is(.editorial-light, .editorial-dark) .mobile-nav-chapters,
+html:is(.editorial-light, .editorial-dark) .sidebar-resize-handle .sidebar-resize-indicator {
+    color: var(--editorial-muted);
+}
+html:is(.editorial-light, .editorial-dark) .nav-chapters:hover,
+html:is(.editorial-light, .editorial-dark) .mobile-nav-chapters:hover,
+html:is(.editorial-light, .editorial-dark) .mobile-nav-chapters .fa-svg:hover {
+    color: var(--editorial-accent);
+}
+html:is(.editorial-light, .editorial-dark) pre > .buttons button {
+    border-color: var(--editorial-border);
+    color: var(--editorial-copy);
+}
+html:is(.editorial-light, .editorial-dark) pre > .buttons :hover {
+    border-color: var(--editorial-accent);
+}
+
+html:is(.editorial-light, .editorial-dark) .theme-popup {
+    border-radius: 0.375em;
+}
+html:is(.editorial-light, .editorial-dark) .theme-selected::before {
+    color: var(--editorial-accent-text);
+}
+html:is(.editorial-light, .editorial-dark) #mdbook-searchbar {
+    border-radius: 0.375em;
+}
+html:is(.editorial-light, .editorial-dark) #mdbook-searchbar:focus,
+html:is(.editorial-light, .editorial-dark) #mdbook-searchbar.active {
+    border-color: var(--editorial-accent);
+    box-shadow: 0 0 0 1px var(--editorial-accent);
+    outline: none;
+}
+
+/* Sidebar: the menu of Editorial */
+
+html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox {
+    padding: 2em 1.75em;
+}
+/* With the space at the top, the line under "Contents" is level with the line
+   under the menu bar. */
+@media only screen and (min-width: 1080px) {
+    html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox {
+        padding-block-start: calc(var(--editorial-top-space) + 2.9rem);
+    }
+}
+html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox::before {
+    content: var(--editorial-toc-title);
+    display: inline-block;
+    margin-block-end: 1.25em;
+    padding-block-end: 0.4em;
+    padding-inline-end: 0.75em;
+    border-block-end: 3px solid var(--editorial-accent);
+    color: var(--editorial-heading);
+    font-family: var(--editorial-heading-font);
+    font-size: 1.4em;
+    font-weight: 700;
+}
+html:is(.editorial-light, .editorial-dark) .chapter {
+    line-height: 1.5em;
+}
+
+/* Chapters at the top level are in capitals and separated by lines. */
+html:is(.editorial-light, .editorial-dark) .chapter > li.chapter-item {
+    margin-block-start: 0.5em;
+    padding-block-start: 0.5em;
+    border-block-start: 1px solid var(--editorial-border);
+}
+html:is(.editorial-light, .editorial-dark) .chapter > li.chapter-item:first-child,
+html:is(.editorial-light, .editorial-dark) .chapter > li.part-title + li.chapter-item,
+html:is(.editorial-light, .editorial-dark) .chapter > li.spacer + li.chapter-item {
+    border-block-start: 0;
+    padding-block-start: 0;
+}
+html:is(.editorial-light, .editorial-dark) .chapter > li.chapter-item > .chapter-link-wrapper > a:not(.chapter-fold-toggle) {
+    padding-block: 0.45em;
+    color: var(--editorial-heading);
+    font-family: var(--editorial-heading-font);
+    font-size: 0.95em;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+}
+html:is(.editorial-light, .editorial-dark) .chapter li a:hover,
+html:is(.editorial-light, .editorial-dark) .chapter > li.chapter-item > .chapter-link-wrapper > a:hover {
+    color: var(--sidebar-active);
+}
+html:is(.editorial-light, .editorial-dark) .chapter li a.active,
+html:is(.editorial-light, .editorial-dark) .chapter > li.chapter-item > .chapter-link-wrapper > a.active {
+    color: var(--sidebar-active);
+    font-weight: 700;
+}
+html:is(.editorial-light, .editorial-dark) .chapter .section {
+    padding-inline-start: 1em;
+}
+html:is(.editorial-light, .editorial-dark) .chapter-fold-toggle {
+    color: var(--editorial-muted);
+    opacity: 1;
+}
+html:is(.editorial-light, .editorial-dark) .chapter-fold-toggle:hover {
+    color: var(--editorial-accent);
+}
+
+/* Parts get the coral line, like the headings in the sidebar of Editorial. */
+html:is(.editorial-light, .editorial-dark) .chapter li.part-title {
+    display: table;
+    margin-block: 2em 1em;
+    padding-block-end: 0.4em;
+    padding-inline-end: 0.75em;
+    border-block-end: 3px solid var(--editorial-accent);
+    color: var(--editorial-heading);
+    font-family: var(--editorial-heading-font);
+    font-size: 1.15em;
+}
+html:is(.editorial-light, .editorial-dark) .chapter li.part-title:first-child {
+    margin-block-start: 0;
+}
+
+/* The footer from theme/header.hbs, at the end of the sidebar and at the end
+   of the page (theme/head.hbs puts it there). The one at the end of the page
+   is only there while the sidebar is closed. These first rules apply to all
+   themes, because the footer belongs to the book. */
+.editorial-footer {
+    font-size: 0.875em;
+}
+.editorial-footer p {
+    margin-block: 0.3em;
+}
+.sidebar .editorial-footer {
+    margin-block-start: 2em;
+    padding-block-start: 1em;
+    border-block-start: 1px solid var(--sidebar-spacer);
+    color: var(--sidebar-fg);
+}
+.sidebar .editorial-footer a {
+    color: var(--sidebar-active);
+}
+.content .editorial-footer {
+    margin-block-start: 3em;
+    padding-block: 1em;
+    border-block-start: 1px solid var(--table-border-color);
+    color: var(--fg);
+}
+.content .editorial-footer a {
+    color: var(--links);
+}
+#mdbook-sidebar-toggle-anchor:checked ~ .page-wrapper .content .editorial-footer {
+    display: none;
+}
+@media print {
+    .editorial-footer {
+        display: none;
+    }
+}
+/* Like the footer in the sidebar of Editorial: below a line, at the bottom of
+   the sidebar when the chapters don't fill it. */
+html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox {
+    display: flex;
+    flex-direction: column;
+}
+html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox > *,
+html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox::before {
+    flex-shrink: 0;
+}
+html:is(.editorial-light, .editorial-dark) .sidebar .sidebar-scrollbox::before {
+    align-self: flex-start;
+}
+html:is(.editorial-light, .editorial-dark) .sidebar .editorial-footer {
+    margin-block-start: auto;
+    padding-block-start: 1.25em;
+}
+html:is(.editorial-light, .editorial-dark) .sidebar .chapter {
+    margin-block-end: 2.5em;
+}
+html:is(.editorial-light, .editorial-dark) .editorial-footer {
+    border-block-start: 2px solid var(--editorial-border);
+    color: var(--sidebar-fg);
+}
+html:is(.editorial-light, .editorial-dark) .editorial-footer a {
+    border-block-end: 1px dotted;
+    text-decoration: none;
+}
+html:is(.editorial-light, .editorial-dark) .editorial-footer a:hover {
+    border-block-end-style: solid;
+}
+
+/* Room at the sides for the arrows to the previous and next chapter, which
+   are 90px wide, where adocBook shows them (see chrome.css). Elsewhere they're
+   buttons below the text. */
+@media only screen and (min-width: 1081px) {
+    html:is(.editorial-light, .editorial-dark) .content {
+        padding-inline: 110px;
+    }
+}
+@media only screen and (max-width: 1380px) {
+    html:is(.editorial-light, .editorial-dark) #mdbook-sidebar-toggle-anchor:checked ~ .page-wrapper .content {
+        padding-inline: 5px;
+    }
+}
+
+/* Text */
+
+html:is(.editorial-light, .editorial-dark) .content p,
+html:is(.editorial-light, .editorial-dark) .content ol,
+html:is(.editorial-light, .editorial-dark) .content ul {
+    line-height: 1.65em;
+}
+html:is(.editorial-light, .editorial-dark) .content main :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--editorial-heading);
+    font-family: var(--editorial-heading-font);
+    font-weight: 700;
+    line-height: 1.5;
+}
+html:is(.editorial-light, .editorial-dark) .content .header:link,
+html:is(.editorial-light, .editorial-dark) .content .header:visited {
+    color: inherit;
+}
+html:is(.editorial-light, .editorial-dark) .content main h1 { font-size: 2.5em; line-height: 1.3; }
+html:is(.editorial-light, .editorial-dark) .content main h2 { font-size: 1.75em; }
+html:is(.editorial-light, .editorial-dark) .content main h3 { font-size: 1.25em; }
+html:is(.editorial-light, .editorial-dark) .content main h4 { font-size: 1.1em; }
+html:is(.editorial-light, .editorial-dark) .content main h5 { font-size: 0.9em; }
+html:is(.editorial-light, .editorial-dark) .content main h6 { font-size: 0.8em; }
+
+/* The chapter title gets the coral line, as wide as the title. */
+html:is(.editorial-light, .editorial-dark) .content main > h1:first-child {
+    display: table;
+    padding-block-end: 0.3em;
+    padding-inline-end: 0.75em;
+    border-block-end: 3px solid var(--editorial-accent);
+}
+
+/* Sections are separated by lines, like in Editorial. */
+html:is(.editorial-light, .editorial-dark) .content main h2 {
+    margin-block-start: 2em;
+    padding-block-start: 1em;
+    border-block-start: 2px solid var(--editorial-border);
+}
+html:is(.editorial-light, .editorial-dark) .content main > h1:first-child + h2,
+html:is(.editorial-light, .editorial-dark) .content main > h1:first-child + .sect1 > h2 {
+    margin-block-start: 1em;
+    padding-block-start: 0;
+    border-block-start: 0;
+}
+
+html:is(.editorial-light, .editorial-dark) .content main :is(strong, b, dt, .hdlist1) {
+    color: var(--editorial-heading);
+    font-weight: 600;
+}
+html:is(.editorial-light, .editorial-dark) .content main a:not(.header) {
+    border-block-end: 1px dotted;
+    text-decoration: none;
+}
+html:is(.editorial-light, .editorial-dark) .content main a:not(.header):hover {
+    border-block-end-style: solid;
+    text-decoration: none;
+}
+html:is(.editorial-light, .editorial-dark) .content main a:has(img) {
+    border-block-end: 0;
+}
+html:is(.editorial-light, .editorial-dark) .content main hr {
+    margin-block: 2em;
+    border: 0;
+    border-block-end: 1px solid var(--editorial-border);
+}
+
+/* Quotes */
+
+html:is(.editorial-light, .editorial-dark) .content blockquote:not(.blockquote-tag) {
+    margin-block: 1.5em;
+    padding-block: 0.25em;
+    padding-inline: 2em 0;
+    border: 0;
+    border-inline-start: 3px solid var(--editorial-border);
+    background: none;
+    font-style: italic;
+}
+
+/* Notes, tips, warnings, …: boxes with a coloured line */
+
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag {
+    --editorial-notice: var(--editorial-muted);
+    --editorial-notice-bg: var(--quote-bg);
+    margin-block: 1.5em;
+    padding: 0.75em 1.25em;
+    border: 1px solid var(--editorial-border);
+    border-inline-start: 4px solid var(--editorial-notice);
+    border-radius: 0.375em;
+    background-color: var(--editorial-notice-bg);
+    box-shadow: 0 1px 1px var(--editorial-shadow);
+}
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag-note {
+    --editorial-notice: var(--editorial-note);
+    --editorial-notice-bg: var(--editorial-note-bg);
+}
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag-tip {
+    --editorial-notice: var(--editorial-tip);
+    --editorial-notice-bg: var(--editorial-tip-bg);
+}
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag-important {
+    --editorial-notice: var(--editorial-important);
+    --editorial-notice-bg: var(--editorial-important-bg);
+}
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag-warning {
+    --editorial-notice: var(--editorial-warning);
+    --editorial-notice-bg: var(--editorial-warning-bg);
+}
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag-caution {
+    --editorial-notice: var(--editorial-caution);
+    --editorial-notice-bg: var(--editorial-caution-bg);
+}
+html:is(.editorial-light, .editorial-dark) .content .blockquote-tag-title {
+    font-family: var(--editorial-heading-font);
+    font-weight: 700;
+}
+
+/* Code */
+
+html:is(.editorial-light, .editorial-dark) .content :not(pre) > code {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--editorial-border);
+    border-radius: 0.375em;
+    background: var(--editorial-code-bg);
+}
+html:is(.editorial-light, .editorial-dark) .content pre > code {
+    padding: 1em 1.5em;
+    border: 1px solid var(--editorial-border);
+    border-radius: 0.375em;
+    background: var(--editorial-pre-bg);
+    line-height: 1.6;
+}
+html:is(.editorial-light, .editorial-dark) .conum[data-value] {
+    background-color: var(--editorial-accent-text);
+    color: var(--bg);
+}
+
+/* GitHub-like syntax colours, a little darker where they were hard
+   to read. They replace those of highlight.css. */
+html:is(.editorial-light, .editorial-dark) pre > .hljs { color: #3d4449; }
+html:is(.editorial-light, .editorial-dark) .hljs-comment,
+html:is(.editorial-light, .editorial-dark) .hljs-quote { color: #75715e; font-style: italic; }
+html:is(.editorial-light, .editorial-dark) .hljs-keyword,
+html:is(.editorial-light, .editorial-dark) .hljs-selector-tag,
+html:is(.editorial-light, .editorial-dark) .hljs-literal { color: #1d2e3f; font-weight: bold; }
+html:is(.editorial-light, .editorial-dark) .hljs-string,
+html:is(.editorial-light, .editorial-dark) .hljs-doctag { color: #dd1144; }
+html:is(.editorial-light, .editorial-dark) .hljs-number { color: #007a7a; }
+html:is(.editorial-light, .editorial-dark) .hljs-title,
+html:is(.editorial-light, .editorial-dark) .hljs-section,
+html:is(.editorial-light, .editorial-dark) .hljs-selector-id { color: #990000; font-weight: bold; }
+html:is(.editorial-light, .editorial-dark) .hljs-type,
+html:is(.editorial-light, .editorial-dark) .hljs-class .hljs-title,
+html:is(.editorial-light, .editorial-dark) .hljs-selector-class { color: #445588; font-weight: bold; }
+html:is(.editorial-light, .editorial-dark) .hljs-built_in,
+html:is(.editorial-light, .editorial-dark) .hljs-builtin-name { color: #0077a0; }
+html:is(.editorial-light, .editorial-dark) .hljs-variable,
+html:is(.editorial-light, .editorial-dark) .hljs-template-variable,
+html:is(.editorial-light, .editorial-dark) .hljs-attr,
+html:is(.editorial-light, .editorial-dark) .hljs-attribute { color: #008080; }
+html:is(.editorial-light, .editorial-dark) .hljs-tag,
+html:is(.editorial-light, .editorial-dark) .hljs-name { color: #000080; }
+html:is(.editorial-light, .editorial-dark) .hljs-regexp,
+html:is(.editorial-light, .editorial-dark) .hljs-link { color: #007f20; }
+html:is(.editorial-light, .editorial-dark) .hljs-symbol,
+html:is(.editorial-light, .editorial-dark) .hljs-bullet { color: #990073; }
+html:is(.editorial-light, .editorial-dark) .hljs-meta { color: #6a737d; font-weight: bold; }
+html:is(.editorial-light, .editorial-dark) .hljs-params { color: inherit; }
+
+/* In the dark theme, the colours of GitHub's dark theme, whose keywords are
+   coral too. */
+@media not print {
+    html.editorial-dark pre > .hljs { color: #d6dadd; }
+    html.editorial-dark .hljs-comment,
+    html.editorial-dark .hljs-quote { color: #8b949e; }
+    html.editorial-dark .hljs-keyword,
+    html.editorial-dark .hljs-selector-tag { color: #ff8a80; }
+    html.editorial-dark .hljs-literal,
+    html.editorial-dark .hljs-number,
+    html.editorial-dark .hljs-built_in,
+    html.editorial-dark .hljs-builtin-name { color: #79c0ff; }
+    html.editorial-dark .hljs-string,
+    html.editorial-dark .hljs-doctag { color: #a5d6ff; }
+    html.editorial-dark .hljs-title,
+    html.editorial-dark .hljs-section,
+    html.editorial-dark .hljs-selector-id { color: #d2a8ff; }
+    html.editorial-dark .hljs-type,
+    html.editorial-dark .hljs-class .hljs-title,
+    html.editorial-dark .hljs-selector-class { color: #ffa657; }
+    html.editorial-dark .hljs-variable,
+    html.editorial-dark .hljs-template-variable,
+    html.editorial-dark .hljs-attr,
+    html.editorial-dark .hljs-attribute { color: #56d4c8; }
+    html.editorial-dark .hljs-tag,
+    html.editorial-dark .hljs-name,
+    html.editorial-dark .hljs-regexp,
+    html.editorial-dark .hljs-link { color: #7ee787; }
+    html.editorial-dark .hljs-symbol,
+    html.editorial-dark .hljs-bullet { color: #f0a0d0; }
+    html.editorial-dark .hljs-meta { color: #8b949e; }
+    html.editorial-dark .hljs-addition { color: #aff5b4; background-color: rgba(46, 160, 67, 0.15); }
+    html.editorial-dark .hljs-deletion { color: #ffdcd7; background-color: rgba(248, 81, 73, 0.15); }
+}
+
+/* Tables */
+
+html:is(.editorial-light, .editorial-dark) .content table thead {
+    border-block-end: 2px solid var(--editorial-border);
+}
+html:is(.editorial-light, .editorial-dark) .content table thead :is(th, td) {
+    color: var(--editorial-heading);
+    font-weight: 600;
+}
+
+/* AsciiDoc blocks */
+
+html:is(.editorial-light, .editorial-dark) .content main .title {
+    color: var(--editorial-heading);
+    font-family: var(--editorial-heading-font);
+    font-style: normal;
+    font-weight: 700;
+}
+html:is(.editorial-light, .editorial-dark) .content .sidebarblock {
+    border-color: var(--editorial-border);
+    border-radius: 0.375em;
+    box-shadow: 0 1px 1px var(--editorial-shadow);
+}
+html:is(.editorial-light, .editorial-dark) .content .exampleblock > .adoc-content {
+    border-color: var(--editorial-border);
+    border-radius: 0.375em;
+}
+
+/* btn:[OK] looks like the buttons of Editorial. */
+html:is(.editorial-light, .editorial-dark) .content b.button {
+    display: inline-block;
+    padding: 0 1.25em;
+    border-radius: 0.375em;
+    box-shadow: inset 0 0 0 2px var(--editorial-accent);
+    color: var(--editorial-accent-text);
+    font-family: var(--editorial-heading-font);
+    font-size: 0.75em;
+    font-weight: 700;
+    letter-spacing: 0.075em;
+    line-height: 2.4em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+html:is(.editorial-light, .editorial-dark) .content b.button::before,
+html:is(.editorial-light, .editorial-dark) .content b.button::after {
+    content: none;
+}

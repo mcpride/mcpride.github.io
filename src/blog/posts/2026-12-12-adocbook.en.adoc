@@ -1,0 +1,68 @@
+= Rust meets AsciiDoc: why I built adocBook
+:author: mcpride
+:revdate: 2026-12-12
+:description: how Rust and AsciiDoc turned into a tool of my own.
+:page-collection: blog
+:page-tags: adocbook, mdbook, rust
+:toc: preamble
+:toc-title: Table of Contents
+
+_December, 12th 2026_
+
+It's been quiet here: my last post is from 2020. Now the site is new, and it's built with a tool I wrote myself: xref:../../projects/adocbook/index.adoc[adocBook].
+How did that happen? In short, I came to value two things and wanted to bring them together.
+
+== AsciiDoc: valued at work
+
+For a long time I wrote documentation in Markdown, including the posts on this site. For a README or a short article, that's all you need.
+
+Then at work I ended up with AsciiDoc, and now I wouldn't want to do without it.
+At first sight it looks like Markdown, but it comes with what longer documentation needs:
+
+* admonitions like `NOTE`, `TIP` or `WARNING` that readers can't miss,
+* includes that pull text and code samples in from other files instead of copying them,
+* attributes as placeholders, for product names or version numbers, say,
+* cross-references between documents,
+* callouts that explain single lines of a code sample,
+* content that only appears under certain conditions.
+
+All of that is part of the language itself. With Markdown, every flavor can do something different, and what works on GitHub often doesn't work elsewhere.
+
+== Rust: newly discovered, and I'm hooked
+
+The second one is new to me: Rust. I come from the C# world and didn't expect a new language to still be this much fun. A few things won me over:
+
+* *The compiler is strict but helpful.* Its error messages tell you what's wrong and often how to fix it. You wrestle with the borrow checker at first; in return there's no `NullReferenceException` and there are no data races.
+* *Types that think along.* Enums carry data, `match` has to cover every case,
+  and `Option` and `Result` show where something can be missing or go wrong.
+* *Cargo does it all.* Building, testing, formatting, linting with Clippy, dependencies, publishing to crates.io: one tool for everything.
+* *What comes out is a single program.* No runtime, no Ruby, no Node.js, no JVM: download, unpack, run. And it's fast.
+
+The saying "if it compiles, it works" holds surprisingly often.
+
+== Bringing them together
+
+So why not combine the two?
+
+For Markdown there's https://github.com/rust-lang/mdBook[mdBook], the tool the official Rust book is made with. It turns a directory of chapters into an online book with a sidebar, search and themes, and the pages in the browser update while you write.
+It just only knows Markdown.
+
+For AsciiDoc there's Asciidoctor, which needs Ruby (or Java or JavaScript in its other versions), and Antora for whole documentation sites. Both are good tools.
+But I wanted something as plain as mdBook: one directory, one `SUMMARY.md`, one command.
+
+The building blocks already existed in Rust: the https://github.com/asciidoc-rs[asciidoc-rs] project has an AsciiDoc parser and an HTML converter. 
+adocBook is a fork of mdBook that hands chapters ending in `.adoc` to them and takes everything else from mdBook. Markdown chapters still work, and a book can mix both.
+
+A few things were added along the way:
+
+* *Books in several languages.* The translation sits next to the original, as `intro.de.adoc` next to `intro.adoc`. 
+Languages already mattered to me in 2018, when I made the old Jekyll site bilingual without a plugin. Now the tool does it by itself.
+* *Chapters outside the navigation,* like this site's imprint. This site is my own test case, and whatever I'm missing here goes into adocBook.
+* *Ready-made programs* for Windows and Linux, and `cargo install --locked adocbook` for anyone who has Rust installed.
+* The Editorial design of my old site, now as a xref:../../projects/adocbook-editorial-theme/index.adoc[theme for adocBook].
+
+== Try it
+
+If you write documentation in AsciiDoc and want to publish it as an online book, give adocBook a try. 
+The xref:../../projects/adocbook/index.adoc[project page] shows how to get started, and the https://mcpride.github.io/adocbook/[sample book] shows what the result looks like.
+The source code is on https://github.com/mcpride/adocbook[GitHub], under the MPL-2.0 like mdBook. Feedback, issues and pull requests are welcome.
