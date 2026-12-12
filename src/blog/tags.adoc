@@ -1,0 +1,5 @@
+= Alle Tags
+
+include::_tags.adoc[]
+
+include::_posts.adoc[]

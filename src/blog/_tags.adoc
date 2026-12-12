@@ -1,0 +1,20 @@
+// The list of all tags, included by tags.adoc and its translations. The tags are
+// those in `:page-tags:`, or `tags` in Markdown. _posts.adoc fills the list, so it
+// has to be included after this file.
+++++
+<style>
+  #tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5em 1.25em;
+    padding: 0;
+    line-height: normal;
+    list-style: none;
+  }
+  #tags [aria-current] {
+    font-weight: bold;
+  }
+</style>
+<ul id="tags"></ul>
+++++

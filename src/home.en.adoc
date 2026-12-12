@@ -1,0 +1,10 @@
+= Home
+
+image::images/me_colored_2.jpg[Marco,70%,70%,float="right",align="center"]
+
+[.big]
+*Marco Stolze*
+
+Software architect in Berlin, Germany.
+
+Welcome to my personal website! Here you can find information about my projects, blog posts, and more. Feel free to explore and get in touch if you have any questions or comments.

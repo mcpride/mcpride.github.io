@@ -1,0 +1,80 @@
+= Editorial-Theme für adocBook
+
+Zwei Themes für xref:../adocbook/index.adoc[adocBook] nach dem Design
+https://html5up.net/editorial[Editorial] von HTML5 UP. Diese Website nutzt sie,
+und schon ihre vorige Version basierte auf Editorial.
+
+== Wie sie aussehen
+
+* *Editorial Light* ist weiß wie das Original. *Editorial Dark* ist anthrazit,
+  mit demselben Korallenrot. „Auto“ im Theme-Menü wählt das Theme, das zur
+  Einstellung deines Systems passt.
+* Die Überschriften sind in Roboto Slab, korallenrote Linien laufen unter der
+  Menüleiste und dem Titel, und die Seitenleiste zeigt die Kapitel in
+  Großbuchstaben.
+* Der Titel der Seite steht in der Menüleiste, hinter dem Titel des Buchs.
+* Der Text nutzt die ganze Breite des Fensters statt einer schmalen Spalte.
+* Ein Footer mit Copyright, Impressum usw. steht unten in der Seitenleiste.
+  Solange die Seitenleiste geschlossen ist, etwa auf dem Handy, steht er am
+  Ende der Seite.
+* Auf breiten Bildschirmen ist über der Menüleiste mehr Platz, wie bei
+  Editorial.
+* Gedruckt sind die Seiten immer hell, mit dem Titel über dem Text.
+* Die Schriften gehören zum Buch, Leser laden also nichts von Google.
+
+== Einbinden
+
+Die Themes sind ein Verzeichnis `theme`: Kopiere es in dein Buch, neben
+`book.toml`, und ergänze in `book.toml`:
+
+[source,toml]
+----
+[output.html]
+default-theme = "editorial-light"
+preferred-dark-theme = "editorial-dark"
+additional-css = ["theme/editorial.css"]
+----
+
+Die anderen Themes im Menü funktionieren weiter, denn die Regeln gelten nur,
+solange eines der Editorial-Themes ausgewählt ist.
+
+Der Footer kommt aus einer Vorlage in `theme/header.hbs`. Er kann je nach
+Sprache anders sein:
+
+[source,html]
+----
+<template id="editorial-footer">
+{{#if (eq language "de")}}
+    <p><a href="{{ path_to_root }}impressum.html">Impressum</a></p>
+{{else}}
+    <p><a href="{{ path_to_root }}imprint.html">Imprint</a></p>
+{{/if}}
+</template>
+----
+
+Unter Windows brauchen die Schriften adocBook 0.2.1 oder neuer.
+
+== Anpassen
+
+Farben, Schriften und Abstände sind CSS-Variablen. Um sie zu ändern, füge nach
+`theme/editorial.css` eine eigene CSS-Datei hinzu, zum Beispiel:
+
+[source,css]
+----
+.editorial-light, .editorial-dark {
+    --editorial-accent: #3b8bd0;   /* Blau statt Korallenrot */
+    --editorial-top-space: 3rem;   /* weniger Platz über der Menüleiste */
+}
+----
+
+Die Einzelheiten stehen im
+https://github.com/mcpride/adocbook-editorial-theme#readme[README] (auf
+Englisch).
+
+== Nachweise
+
+* Das Design basiert auf https://html5up.net/editorial[Editorial] von
+  https://html5up.net/[HTML5 UP], unter der Lizenz
+  https://html5up.net/license[Creative Commons Attribution 3.0].
+* Roboto Slab steht unter der Apache License 2.0.
+* https://github.com/mcpride/adocbook-editorial-theme[Quellcode auf GitHub]

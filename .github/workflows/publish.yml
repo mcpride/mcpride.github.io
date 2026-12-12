@@ -1,0 +1,84 @@
+name: Publish
+
+# Every push and pull request builds the site with adocBook. A push to master then publishes it on
+# GitHub Pages (https://mcpride.github.io/).
+# Requires Settings › Pages › Source: GitHub Actions.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The release of https://github.com/mcpride/adocbook that builds the site.
+  ADOCBOOK_VERSION: v0.4.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      # One artifact per attempt: a re-run keeps the artifacts of the earlier attempts, and
+      # deploy-pages refuses to choose between several artifacts of the same name.
+      artifact: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: install adocBook
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="adocbook-$ADOCBOOK_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir "$RUNNER_TEMP/adocbook"
+          cd "$RUNNER_TEMP/adocbook"
+          gh release download "$ADOCBOOK_VERSION" --repo mcpride/adocbook --pattern "$archive*"
+          sha256sum --check "$archive.sha256"
+          tar -xzf "$archive"
+          echo "$PWD" >> "$GITHUB_PATH"
+      - run: adocbook build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: book
+          name: github-pages-${{ github.run_attempt }}
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write # deploy to GitHub Pages
+      id-token: write # verifies the deployment
+      actions: read # lists the artifacts of the run (wait step)
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # One deployment at a time.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # The artifact list of the run sometimes lags behind the upload, and deploy-pages gives
+      # up at once when it does not find the artifact there ("Found 0 artifact(s)"). Wait until
+      # the same API lists it (at most 2 minutes).
+      - name: wait for the pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.build.outputs.artifact }}
+        run: |
+          for _ in $(seq 1 24); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT" --jq '.total_count')
+            if [ "$count" -gt 0 ]; then exit 0; fi
+            echo "Artifact $ARTIFACT is not listed yet, waiting..."
+            sleep 5
+          done
+          echo "::error::Artifact $ARTIFACT is still not listed after 2 minutes."
+          exit 1
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
