@@ -1,13 +1,15 @@
 = Rust meets AsciiDoc: why I built adocBook
 :author: mcpride
 :revdate: 2026-12-12
-:description: how Rust and AsciiDoc turned into a tool of my own.
+:description: How Rust and AsciiDoc turned into a tool of my own.
 :page-collection: blog
 :page-tags: adocbook, mdbook, rust
 :toc: preamble
 :toc-title: Table of Contents
 
-_December, 12th 2026_
+_December 12, 2026_
+
+== Introduction
 
 It's been quiet here: my last post is from 2020. Now the site is new, and it's built with a tool I wrote myself: xref:../../projects/adocbook/index.adoc[adocBook].
 How did that happen? In short, I came to value two things and wanted to bring them together.

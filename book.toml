@@ -11,7 +11,7 @@ additional-css = ["theme/editorial.css"]
 additional-js = ["theme/page-tags.js"]
 no-section-label = true
 # The imprint is only linked from the footer (theme/header.hbs).
-hidden-chapters = ["impressum.md"]
+hidden-chapters = ["impressum.adoc"]
 # Blog posts are in src/blog/posts. They don't have to be in SUMMARY.md, and are
 # listed on blog/index.adoc.
 auto-chapters = ["blog/posts/**"]

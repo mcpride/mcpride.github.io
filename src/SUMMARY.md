@@ -12,7 +12,7 @@
 
 # Sonstiges
 
-- [Über mich...](about.md)
+- [Über mich...](about.adoc)
 
 
-[Impressum](impressum.md)
+[Impressum](impressum.adoc)

@@ -10,7 +10,7 @@
 
 # Miscellaneous
 
-- [About me...](about.md)
+- [About me...](about.adoc)
 
 
-[Imprint](impressum.md)
+[Imprint](impressum.adoc)

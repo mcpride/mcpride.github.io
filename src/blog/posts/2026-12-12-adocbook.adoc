@@ -1,13 +1,15 @@
 = Rust trifft AsciiDoc – warum ich adocBook gebaut habe
 :author: mcpride
 :revdate: 2026-12-12
-:description: wie aus Rust und AsciiDoc ein eigenes Werkzeug wurde.
+:description: Wie aus Rust und AsciiDoc ein eigenes Werkzeug wurde.
 :page-collection: blog
 :page-tags: adocbook, mdbook, rust
 :toc: preamble
 :toc-title: Inhaltsverzeichnis
 
 _12. Dezember 2026_
+
+== Einleitung
 
 Hier war es lange still, mein letzter Beitrag ist von 2020. Jetzt ist die Seite
 neu, und gebaut ist sie mit einem Werkzeug, das ich selbst geschrieben habe:
