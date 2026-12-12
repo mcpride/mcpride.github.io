@@ -6,7 +6,7 @@ its [Editorial theme](https://github.com/mcpride/adocbook-editorial-theme).
 
 ## Preview
 
-Install [adocBook](https://github.com/mcpride/adocbook/releases/latest) 0.4.1 or
+Install [adocBook](https://github.com/mcpride/adocbook/releases/latest) 0.5.0 or
 later, then run:
 
 ```sh

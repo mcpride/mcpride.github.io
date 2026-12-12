@@ -17,6 +17,8 @@ hidden-chapters = ["impressum.md"]
 auto-chapters = ["blog/posts/**"]
 # Writes content-collections.json, a list of all chapters with their metadata.
 content-collections = true
+# Writes sitemap.xml for search engines, see src/robots.txt.
+sitemap = "https://mcpride.github.io/"
 
 [output.html.print]
 enable = false
