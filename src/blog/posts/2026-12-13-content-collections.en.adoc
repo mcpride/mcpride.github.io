@@ -1,0 +1,124 @@
+= A blog in a book: content collections in adocBook
+:author: mcpride
+:revdate: 2026-12-13
+:description: How this site makes its list of posts, its tags and its sitemap by itself.
+:page-collection: blog
+:page-tags: adocbook, asciidoc, blog
+:toc: preamble
+:toc-title: Table of Contents
+
+_December 13, 2026_
+
+== Introduction
+
+In the xref:2026-12-12-adocbook.adoc[last post] I told why I built adocBook.
+This site is my own test case, and as soon as it was online, I was missing something: a blog.
+
+adocBook turns chapters into a book. But a blog isn't a book. Posts come in one by one, the latest belong at the top, and readers want to find them by topic.
+With adocBook 0.4 and 0.5 it can do that now, and this post tells how.
+
+== The model
+
+For mdBook there's the preprocessor https://github.com/saylesss88/mdbook-content-collections[mdbook-content-collections].
+The idea is simple and good: each chapter describes itself with a date, an author, tags and a collection like `blog`. 
+From that comes a JSON file with all chapters, and a page can build the list of posts from it with a few lines of JavaScript.
+
+For my site, that wasn't enough, though:
+
+* It only knows Markdown. My new posts are AsciiDoc.
+* The metadata is YAML "front matter" at the start of the file. mdBook shows that block as text, so you need a second preprocessor that removes it again.
+* It writes its file to the source directory. `serve` watches exactly that directory,  sees a change and rebuilds, again and again.
+
+== Metadata that AsciiDoc already has
+
+AsciiDoc doesn't need front matter, because every document has a header.
+Author, date and description are built-in attributes there, and you can add your own. The header of this post looks like this:
+
+[source,asciidoc]
+----
+= A blog in a book: content collections in adocBook
+:author: mcpride
+:revdate: 2026-12-13
+:description: How this site makes its list of posts, its tags and its sitemap by itself.
+:page-collection: blog
+:page-tags: adocbook, asciidoc, blog
+----
+
+The prefix `page-` is the same as in Antora and Jekyll AsciiDoc.
+Markdown chapters still get front matter, which adocBook reads itself and leaves out of the page.
+
+It's turned on in `book.toml`:
+
+[source,toml]
+----
+[output.html]
+content-collections = true
+----
+
+Then adocBook writes a `content-collections.json` when it builds the book, to the output directory. 
+That's the end of the loop in `serve`. Each language gets its own list: the English one is `en/content-collections.json` and has the titles and tags of the translations.
+
+== The list of posts
+
+The xref:../index.adoc[blog page] is an ordinary chapter. A small script loads the list and shows all entries of the collection `blog`, the latest first:
+
+[source,js]
+----
+const response = await fetch(path_to_root + 'content-collections.json');
+const { entries } = await response.json();
+const posts = entries.filter(post => post.collection === 'blog');
+----
+
+mdBook sets `path_to_root` on every page, so each language ends up with its own
+list. 
+Besides the title and the date, the page shows the description from the header.
+
+== Posts you don't have to add
+
+A book only recognizes the chapters listed in `SUMMARY.md`.
+With a blog, it's easy to forget that - it's happened to me several times. Then the new post was simply missing.
+
+So adocBook now finds the posts itself:
+
+[source,toml]
+----
+[output.html]
+auto-chapters = ["blog/posts/**"]
+----
+
+Every AsciiDoc or Markdown file that matches becomes part of the book, but not of the sidebar. 
+Files that start with `_` are left out, so they can hold text for includes. 
+And with `:page-draft:` in the header, a post is a draft: 
+`adocbook serve` shows it, `adocbook build` leaves it out.
+
+A new post is now just a new file in `src/blog/posts`. That's how this one came
+about.
+
+== Tags
+
+On the old site, a Ruby script made a page for each tag, and I had to remember to run it.
+Now the xref:../tags.adoc[tags page] builds the same from the JSON file: 
+all tags with the number of their posts, frequent ones larger than rare ones. 
+A click shows the posts with a tag, and each tag has its own address like `tags.html#rust`. 
+Below each post are its tags, as before.
+
+== And a sitemap while we're at it
+
+If adocBook knows all pages with their language and date anyway, it can also write a sitemap for search engines. It can since version 0.5:
+
+[source,toml]
+----
+[output.html]
+sitemap = "https://mcpride.github.io/"
+----
+
+`sitemap.xml` has all pages in all languages, links each page to its translations and takes `:revdate:` as the date. Pages that aren't translated yet are only listed once.
+
+== Try it
+
+Everything described here is in
+https://github.com/mcpride/adocbook/releases/latest[adocBook >= 0.5]. The
+https://github.com/mcpride/adocbook#content-collections[README] shows how to use
+the settings. The source of this site is on
+https://github.com/mcpride/mcpride.github.io[GitHub], where you can also see the
+scripts for the list of posts and the tags.

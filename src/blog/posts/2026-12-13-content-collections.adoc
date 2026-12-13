@@ -1,0 +1,127 @@
+= Ein Blog in einem Buch: Content Collections in adocBook
+:author: mcpride
+:revdate: 2026-12-13
+:description: Wie diese Seite ihre Beitragsliste, Tags und Sitemap selbst erzeugt.
+:page-collection: blog
+:page-tags: adocbook, asciidoc, blog
+:toc: preamble
+:toc-title: Inhaltsverzeichnis
+
+_13. Dezember 2026_
+
+== Einleitung
+
+Im xref:2026-12-12-adocbook.adoc[letzten Beitrag] habe ich erzählt, warum ich adocBook gebaut habe. 
+Diese Seite ist mein eigener Testfall, und kaum war sie online, fehlte mir etwas: ein Blog.
+
+adocBook macht aus Kapiteln ein Buch. Ein Blog ist aber kein Buch.
+Beiträge kommen nach und nach dazu, die neuesten gehören nach oben, und man möchte sie nach Themen finden. 
+Mit adocBook 0.4 und 0.5 kann es das jetzt, und dieser Beitrag erzählt, wie.
+
+== Das Vorbild
+
+Für mdBook gibt es den Präprozessor https://github.com/saylesss88/mdbook-content-collections[mdbook-content-collections].
+Die Idee ist einfach und gut: Jedes Kapitel beschreibt sich selbst mit Datum, Autor, Tags und einer Sammlung wie `blog`. 
+Daraus entsteht eine JSON-Datei mit allen Kapiteln, und eine Seite kann daraus mit ein paar Zeilen JavaScript die Liste der Beiträge bauen.
+
+Für meine Seite hat das aber nicht gereicht:
+
+* Es kennt nur Markdown. Meine neuen Beiträge sind in AsciiDoc.
+* Die Metadaten stehen als YAML-„Front Matter“ am Anfang der Datei. mdBook zeigt diesen Block als Text an, dafür braucht man noch einen zweiten Präprozessor, der ihn wieder entfernt.
+* Es schreibt seine Datei in das Quellverzeichnis. `serve` beobachtet genau dieses Verzeichnis, sieht eine Änderung und baut neu, und das immer wieder.
+
+== Metadaten, die AsciiDoc schon hat
+
+AsciiDoc braucht kein Front Matter, denn jedes Dokument hat einen Header.
+Autor, Datum und Beschreibung sind dort eingebaute Attribute, und eigene Attribute kann man dazu schreiben. 
+Der Kopf dieses Beitrags sieht so aus:
+
+[source,asciidoc]
+----
+= Ein Blog in einem Buch: Content Collections in adocBook
+:author: mcpride
+:revdate: 2026-12-13
+:description: Wie diese Seite ihre Beitragsliste, Tags und Sitemap selbst erzeugt.
+:page-collection: blog
+:page-tags: adocbook, asciidoc, blog
+----
+
+Das Präfix `page-` ist dasselbe wie bei Antora und Jekyll AsciiDoc. 
+Markdown-Kapitel bekommen weiterhin Front Matter, das adocBook selbst liest und nicht mit ausgibt.
+
+Eingeschaltet wird das Ganze in der `book.toml`:
+
+[source,toml]
+----
+[output.html]
+content-collections = true
+----
+
+Dann schreibt adocBook beim Bauen eine `content-collections.json`, und zwar ins Ausgabeverzeichnis. 
+Damit ist die Endlosschleife in `serve` weg. 
+Jede Sprache bekommt ihre eigene Liste, die englische liegt unter `en/content-collections.json` und enthält die Titel und Tags der Übersetzungen.
+
+== Die Beitragsliste
+
+Die xref:../index.adoc[Blog-Seite] ist ein normales Kapitel.
+Ein kleines Skript lädt die Liste und zeigt alle Einträge der Sammlung `blog`, die neuesten zuerst:
+
+[source,js]
+----
+const response = await fetch(path_to_root + 'content-collections.json');
+const { entries } = await response.json();
+const posts = entries.filter(post => post.collection === 'blog');
+----
+
+`path_to_root` setzt mdBook auf jeder Seite, so landet jede Sprache bei ihrer eigenen Liste. 
+Neben Titel und Datum zeigt die Seite die Beschreibung aus dem Header.
+
+== Beiträge, die man nicht eintragen muss
+
+Ein Buch kennt nur die Kapitel in der `SUMMARY.md`. Bei einem Blog vergisst man das leicht - ist mir mehrfach passiert. 
+Dann fehlte der neue Beitrag einfach.
+
+Deshalb sucht adocBook die Beiträge jetzt selbst:
+
+[source,toml]
+----
+[output.html]
+auto-chapters = ["blog/posts/**"]
+----
+
+Jede AsciiDoc- oder Markdown-Datei, die passt, wird Teil des Buchs, aber nicht der Seitenleiste. Dateien, die mit `_` anfangen, bleiben außen vor.
+Darin kann man Textbausteine für Includes ablegen. Und mit `:page-draft:` im Header ist ein Beitrag ein Entwurf: `adocbook serve` zeigt ihn, `adocbook build` lässt ihn weg.
+
+Ein neuer Beitrag ist damit nur noch eine neue Datei in `src/blog/posts`.
+Genau so ist dieser hier entstanden.
+
+== Tags
+
+Auf der alten Seite hat ein Ruby-Skript für jeden Tag eine eigene Seite erzeugt, und ich musste daran denken, es laufen zu lassen.
+Jetzt baut die xref:../tags.adoc[Tag-Seite] dasselbe aus der JSON-Datei: alle Tags mit der Zahl ihrer Beiträge, häufige größer als seltene.
+Ein Klick zeigt die Beiträge zu einem Tag, und jeder Tag hat eine eigene Adresse wie `tags.html#rust`.
+Unter jedem Beitrag stehen außerdem seine Tags, wie früher.
+
+== Und gleich noch eine Sitemap
+
+Wenn adocBook ohnehin alle Seiten mit Sprache und Datum kennt, kann es auch gleich eine Sitemap für Suchmaschinen schreiben.
+Das kann es seit Version 0.5:
+
+[source,toml]
+----
+[output.html]
+sitemap = "https://mcpride.github.io/"
+----
+
+Die `sitemap.xml` enthält alle Seiten in allen Sprachen, verweist von jeder Seite auf ihre Übersetzungen und nimmt als Datum `:revdate:`. 
+Seiten, die noch nicht übersetzt sind, stehen nur einmal drin.
+
+== Ausprobieren
+
+Alles, was hier beschrieben ist, steckt in
+https://github.com/mcpride/adocbook/releases/latest[adocBook >= 0.5]. Wie man
+die Einstellungen verwendet, steht in der
+https://github.com/mcpride/adocbook#content-collections[README]. Der
+Quellcode dieser Seite liegt auf
+https://github.com/mcpride/mcpride.github.io[GitHub], dort sieht man auch die
+Skripte für Beitragsliste und Tags.
