@@ -100,14 +100,14 @@ Für mich als Entwickler gibt es mit VS Code und Zed schon zwei gute Editoren.
 Ein dritter, der VS Code nur nachbaut, ist für mich allein kein Grund zu wechseln.
 Interessanter wird es, wenn man an Firmen denkt, die auf VS Code ihr eigenes Produkt aufbauen.
 
-=== Eine Basis für Firmen wie Cursor
+=== Eine Basis für kommerzielle Produkte wie Cursor
 
 Cursor, Windsurf und andere KI-Editoren sind Forks von VS Code.
 Sie schleppen Electron mit und müssen jeden Monat die Änderungen von VS Code in ihren Fork übernehmen.
 Den Marketplace von Microsoft dürfen sie nicht nutzen, sie greifen auf Open VSX zurück.
 Und Extensions wie Pylance, C/C++ oder die Remote-Extensions sind nur für die Produkte von Microsoft lizenziert.
 
-Für solche Firmen hätte RSCode einiges zu bieten:
+Für solche Firmen und Produkte hätte RSCode einiges zu bieten:
 
 * eine native Basis, die schneller startet und deutlich weniger Speicher braucht,
 * KI-Funktionen, die bewusst fehlen, also eine freie Stelle genau dort, wo diese Firmen ihr eigenes Produkt einsetzen,

@@ -100,14 +100,14 @@ As a developer, I already have two good editors with VS Code and Zed.
 A third one that merely rebuilds VS Code isn't a reason for me to switch on its own.
 It gets more interesting when you think of companies that build their own product on top of VS Code.
 
-=== A base for companies like Cursor
+=== A base for commercial products like Cursor
 
 Cursor, Windsurf and other AI editors are forks of VS Code.
 They carry Electron along and have to merge the changes of VS Code into their fork every month.
 They aren't allowed to use Microsoft's Marketplace, so they fall back on Open VSX.
 And extensions like Pylance, C/C++ or the Remote extensions are licensed for Microsoft's products only.
 
-For companies like these, RSCode would have a lot to offer:
+For companies and products like these, RSCode would have a lot to offer:
 
 * a native base that starts faster and needs much less memory,
 * AI features that are missing on purpose, which leaves a gap exactly where these companies put their own product,
