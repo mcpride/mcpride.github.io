@@ -1,9 +1,10 @@
 // The list of all posts, included by index.adoc, tags.adoc and their
 // translations. The posts are the chapters with `:page-collection: blog`, or
 // `collection: blog` in Markdown. The text after the date is their description.
-// Drafts are only in the book while it's served with `adocbook serve`.
+// Drafts are only in the book while it's served with `adocbook serve`. The posts
+// are grouped by year, newest first; posts without a date come last.
 ++++
-<ul id="posts"></ul>
+<div id="posts"></div>
 <script type="module">
   const response = await fetch(path_to_root + 'content-collections.json');
   const { entries } = await response.json();
@@ -28,8 +29,28 @@
     return item;
   }
 
+  // The year headings are below the heading of the selected tag on tags.html.
+  const yearHeading = document.getElementById('tags') ? 'h3' : 'h2';
+
   function showPosts(posts) {
-    document.getElementById('posts').replaceChildren(...posts.map(postItem));
+    const postsByYear = new Map();
+    for (const post of posts) {
+      const year = post.date ? new Date(post.date).getUTCFullYear() : null;
+      postsByYear.set(year, [...(postsByYear.get(year) ?? []), post]);
+    }
+    const years = [...postsByYear.keys()].sort((a, b) => (b ?? -Infinity) - (a ?? -Infinity));
+    const groups = [];
+    for (const year of years) {
+      if (year !== null) {
+        const heading = document.createElement(yearHeading);
+        heading.textContent = year;
+        groups.push(heading);
+      }
+      const list = document.createElement('ul');
+      list.append(...postsByYear.get(year).map(postItem));
+      groups.push(list);
+    }
+    document.getElementById('posts').replaceChildren(...groups);
   }
 
   // Lists the tags. The posts are those with the tag in the address, like
