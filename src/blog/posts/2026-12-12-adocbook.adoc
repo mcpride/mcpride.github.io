@@ -3,7 +3,7 @@
 :revdate: 2026-12-12
 :description: Wie aus Rust und AsciiDoc ein eigenes Werkzeug wurde.
 :page-collection: blog
-:page-tags: adocbook, mdbook, rust
+:page-tags: adocbook, mdbook, asciidoc, rust
 :toc: preamble
 :toc-title: Inhaltsverzeichnis
 

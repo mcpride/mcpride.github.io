@@ -1,0 +1,145 @@
+= RSCode: VS Code in Rust – impressive, but what for?
+:author: mcpride
+:revdate: 2026-12-14
+:description: A rebuild of VS Code in Rust written by AI agents, my first test on Windows and the question of who benefits from it.
+:page-collection: blog
+:page-tags: rscode, vscode, rust, editor, ai
+:toc: preamble
+:toc-title: Table of Contents
+
+_December 14, 2026_
+
+== Introduction
+
+The day before yesterday I stumbled across an interesting project, and since then I've been reading about it here and there: https://github.com/rokartur/rscode[RSCode].
+
+Its README describes it like this: "VS Code 1.150.0 rebuilt as a native app in Rust on GPUI".
+So it's VS Code without Electron, but with the same look, the same keyboard shortcuts, the same settings and the same extension API.
+
+As I'm doing a lot with Rust myself at the moment, I took a closer look and tried it on Windows.
+Here are my impressions and a question that has been on my mind ever since: What is something like this actually good for?
+
+== What RSCode is
+
+The workbench, editor and services of VS Code are rewritten in Rust.
+The UI runs on GPUI, the UI framework that https://zed.dev/[Zed] is built with as well.
+
+The extensions, on the other hand, run in the original extension host of VS Code, just on https://bun.sh/[Bun] instead of Electron.
+I think this is the smartest part of the project.
+For every rebuild of VS Code, compatibility with the extensions is the hardest problem.
+RSCode doesn't rebuild it, it takes the original.
+
+The source code of VS Code sits next to it as a checkout of a release tag.
+The build reads it, but never changes it.
+A "ledger" keeps track of every part of VS Code: whether it was ported one to one, adapted or left out on purpose.
+
+.How RSCode is built
+[mermaid]
+----
+flowchart LR
+  VS[VS Code source<br/>release tag, read only] -. template .-> R
+  subgraph RSCode
+    R[Workbench, editor, services<br/>Rust on GPUI] <-- extension API --> H[VS Code extension host<br/>on Bun]
+  end
+  O[Open VSX] --> H
+----
+
+The most remarkable part, though, is further down in the README: AI agents wrote the port, in 1,997 sessions for about $10,400 in model costs.
+
+== The numbers
+
+According to the README, this is how the three editors open the VS Code source with 21,627 files on a MacBook with an M1 Max:
+
+[cols="2,1,1,1"]
+|===
+| |RSCode |VS Code 1.150.0 |Zed 1.32.0
+
+|Window with folder
+|0.83 s
+|1.10 s
+|1.07 s
+
+|Ready
+|1.9 s
+|12.6 s
+|2.7 s
+
+|Memory (peak)
+|199 MiB
+|1,153 MiB
+|326 MiB
+|===
+
+That looks very good.
+However, the author measured it themselves, on a single machine that, according to the README, was under load at the time.
+
+The "100% coverage" deserves a careful read as well.
+It counts against the project's own ledger, and 156 of its 633 items are left out on purpose.
+These include the AI features, Microsoft's services, telemetry, and remote and tunnels.
+So there is no Remote-SSH, no WSL and no Dev Containers.
+
+== My first test on Windows
+
+The Windows builds aren't signed, so SmartScreen warns you on the very first start.
+For a young project, that's still understandable.
+
+After that, things got harder.
+Every time the app went online, for example when I opened the extensions, lots of console windows with `curl` popped up.
+And when I tried to open the folder of a repository, the application crashed.
+
+I'm not the only one.
+Both bugs show up several times among the open issues, for example https://github.com/rokartur/rscode/issues/465[#465] and https://github.com/rokartur/rscode/issues/487[#487] about the `curl` windows, or https://github.com/rokartur/rscode/issues/467[#467] and https://github.com/rokartur/rscode/issues/486[#486] about opening folders.
+On top of that, there are crashes on Wayland, when copying in the editor and with certain extensions.
+According to the README, the CI for Windows is currently paused.
+
+So RSCode isn't ready for everyday work yet.
+
+== What could it be good for?
+
+As a developer, I already have two good editors with VS Code and Zed.
+A third one that merely rebuilds VS Code isn't a reason for me to switch on its own.
+It gets more interesting when you think of companies that build their own product on top of VS Code.
+
+=== A base for companies like Cursor
+
+Cursor, Windsurf and other AI editors are forks of VS Code.
+They carry Electron along and have to merge the changes of VS Code into their fork every month.
+They aren't allowed to use Microsoft's Marketplace, so they fall back on Open VSX.
+And extensions like Pylance, C/C++ or the Remote extensions are licensed for Microsoft's products only.
+
+For companies like these, RSCode would have a lot to offer:
+
+* a native base that starts faster and needs much less memory,
+* AI features that are missing on purpose, which leaves a gap exactly where these companies put their own product,
+* the Apache License 2.0, which allows commercial use of RSCode.
+
+But the last point is a catch for the idea of licensing RSCode to such companies: Under Apache 2.0, nobody has to buy a license.
+Money is more likely to come from support, a stable commercial distribution or maintenance.
+
+And maintenance is where the real value lies.
+VS Code has a new release every month, and every release has to go into the port again.
+Whoever can do that reliably has something to sell.
+
+RSCode doesn't solve all the problems of the forks, though.
+Its extensions come from Open VSX as well, and Microsoft's extensions are missing just the same.
+And without remote, it lacks exactly what many companies need in their daily work.
+
+=== The method
+
+Perhaps the greater benefit isn't the editor itself, but the way it was made.
+Porting a program the size of VS Code to another language for about $10,000 was unthinkable until recently.
+The ledger shows how to make such a port plannable: Every part of the original is counted, and for each one it's recorded what happened to it.
+
+This carries over to other projects, for example to replacing legacy systems in companies.
+The open question is who understands and maintains such a codebase when no human wrote it.
+As long as agents do the work, every new version of VS Code costs money again.
+
+== Conclusion
+
+RSCode is technically impressive, and its architecture is cleverly thought out.
+At the moment, however, it's still too unstable, especially on Windows.
+
+I mainly see a benefit for companies that want to offer their own commercial ecosystem with a clone of VS Code, like Cursor.
+And in the method that agents used here to port a very large program.
+
+I'll keep an eye on the project and give it another try in a few months.

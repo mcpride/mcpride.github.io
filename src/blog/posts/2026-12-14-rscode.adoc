@@ -1,0 +1,145 @@
+= RSCode: VS Code in Rust – beeindruckend, aber wofür?
+:author: mcpride
+:revdate: 2026-12-14
+:description: Ein von KI-Agenten geschriebener Nachbau von VS Code in Rust, mein erster Test unter Windows und die Frage, wem so etwas nützt.
+:page-collection: blog
+:page-tags: rscode, vscode, rust, editor, ki
+:toc: preamble
+:toc-title: Inhaltsverzeichnis
+
+_14. Dezember 2026_
+
+== Einleitung
+
+Vorgestern bin ich über ein interessantes Projekt gestolpert, seitdem lese ich hier und da darüber: https://github.com/rokartur/rscode[RSCode].
+
+Die README beschreibt es so: „VS Code 1.150.0 rebuilt as a native app in Rust on GPUI“.
+Also VS Code ohne Electron, aber mit demselben Aussehen, denselben Tastenkürzeln, denselben Einstellungen und derselben Extension-API.
+
+Weil ich selbst gerade viel mit Rust mache, habe ich es mir genauer angesehen und unter Windows ausprobiert.
+Hier sind meine Eindrücke und eine Frage, die mich seitdem beschäftigt: Wofür ist so etwas eigentlich gut?
+
+== Was RSCode ist
+
+Workbench, Editor und Services von VS Code sind in Rust neu geschrieben.
+Die Oberfläche läuft auf GPUI, dem UI-Framework, mit dem auch https://zed.dev/[Zed] gebaut ist.
+
+Die Extensions laufen dagegen im originalen Extension Host von VS Code, nur auf https://bun.sh/[Bun] statt in Electron.
+Das halte ich für den klügsten Teil des Projekts.
+Bei jedem Nachbau von VS Code ist die Kompatibilität mit den Extensions das schwerste Problem.
+RSCode baut sie nicht nach, sondern nimmt das Original.
+
+Der Quelltext von VS Code liegt daneben als Checkout eines Release-Tags.
+Er wird beim Bauen gelesen, aber nie verändert.
+Ein „Ledger“ führt für jeden Bereich von VS Code Buch, ob er eins zu eins portiert, angepasst oder bewusst weggelassen wurde.
+
+.Wie RSCode aufgebaut ist
+[mermaid]
+----
+flowchart LR
+  VS[VS-Code-Quelltext<br/>Release-Tag, nur gelesen] -. Vorlage .-> R
+  subgraph RSCode
+    R[Workbench, Editor, Services<br/>Rust auf GPUI] <-- Extension-API --> H[Extension Host von VS Code<br/>auf Bun]
+  end
+  O[Open VSX] --> H
+----
+
+Das Bemerkenswerteste steht aber weiter unten in der README: Den Port haben KI-Agenten geschrieben, in 1.997 Sessions für rund 10.400 Dollar Modellkosten.
+
+== Die Zahlen
+
+Laut README öffnen die drei Editoren auf einem MacBook mit M1 Max den Quelltext von VS Code mit 21.627 Dateien so:
+
+[cols="2,1,1,1"]
+|===
+| |RSCode |VS Code 1.150.0 |Zed 1.32.0
+
+|Fenster mit Ordner
+|0,83 s
+|1,10 s
+|1,07 s
+
+|Bereit
+|1,9 s
+|12,6 s
+|2,7 s
+
+|Speicher (Spitze)
+|199 MiB
+|1.153 MiB
+|326 MiB
+|===
+
+Das sieht sehr gut aus.
+Gemessen hat es allerdings der Autor selbst, auf einer einzigen Maschine, die dabei laut README auch noch unter Last stand.
+
+Auch die „100 % Abdeckung“ sollte man genau lesen.
+Gezählt wird gegen den eigenen Ledger, und von dessen 633 Punkten sind 156 bewusst weggelassen.
+Dazu gehören die KI-Funktionen, die Dienste von Microsoft, die Telemetrie sowie Remote und Tunnels.
+Remote-SSH, WSL und Dev Containers gibt es also nicht.
+
+== Mein erster Test unter Windows
+
+Die Builds für Windows sind nicht signiert, SmartScreen warnt also schon beim ersten Start.
+Das ist bei einem jungen Projekt noch verständlich.
+
+Danach wurde es schwieriger.
+Bei jedem Zugriff auf das Netz, zum Beispiel beim Öffnen der Extensions, ploppten etliche Konsolenfenster mit `curl` auf.
+Und als ich den Ordner eines Repositorys öffnen wollte, stürzte die Anwendung ab.
+
+Damit bin ich nicht allein.
+Unter den offenen Issues finden sich genau diese beiden Fehler mehrfach, etwa https://github.com/rokartur/rscode/issues/465[#465] und https://github.com/rokartur/rscode/issues/487[#487] zu den `curl`-Fenstern oder https://github.com/rokartur/rscode/issues/467[#467] und https://github.com/rokartur/rscode/issues/486[#486] zum Öffnen von Ordnern.
+Dazu kommen Abstürze unter Wayland, beim Kopieren im Editor und mit einzelnen Extensions.
+Die CI für Windows ist laut README gerade pausiert.
+
+Für die tägliche Arbeit ist RSCode also noch nichts.
+
+== Wofür könnte das gut sein?
+
+Für mich als Entwickler gibt es mit VS Code und Zed schon zwei gute Editoren.
+Ein dritter, der VS Code nur nachbaut, ist für mich allein kein Grund zu wechseln.
+Interessanter wird es, wenn man an Firmen denkt, die auf VS Code ihr eigenes Produkt aufbauen.
+
+=== Eine Basis für Firmen wie Cursor
+
+Cursor, Windsurf und andere KI-Editoren sind Forks von VS Code.
+Sie schleppen Electron mit und müssen jeden Monat die Änderungen von VS Code in ihren Fork übernehmen.
+Den Marketplace von Microsoft dürfen sie nicht nutzen, sie greifen auf Open VSX zurück.
+Und Extensions wie Pylance, C/C++ oder die Remote-Extensions sind nur für die Produkte von Microsoft lizenziert.
+
+Für solche Firmen hätte RSCode einiges zu bieten:
+
+* eine native Basis, die schneller startet und deutlich weniger Speicher braucht,
+* KI-Funktionen, die bewusst fehlen, also eine freie Stelle genau dort, wo diese Firmen ihr eigenes Produkt einsetzen,
+* die Apache-Lizenz 2.0, unter der man RSCode auch kommerziell nutzen darf.
+
+Gerade der letzte Punkt hat aber einen Haken für die Idee, RSCode an solche Firmen zu lizenzieren: Unter Apache 2.0 muss niemand eine Lizenz kaufen.
+Verdienen ließe sich eher an Support, an einer stabilen kommerziellen Distribution oder an der Wartung.
+
+Und die Wartung ist der eigentliche Wert.
+VS Code erscheint jeden Monat neu, und jedes Release muss wieder in den Port.
+Wer das zuverlässig kann, hat etwas zu verkaufen.
+
+Die Probleme der Forks löst RSCode allerdings nicht alle.
+Die Extensions kommen auch hier aus Open VSX, die Extensions von Microsoft fehlen genauso.
+Und ohne Remote fehlt gerade das, was viele Firmen im Alltag brauchen.
+
+=== Die Methode
+
+Vielleicht liegt der größere Nutzen gar nicht im Editor selbst, sondern darin, wie er entstanden ist.
+Ein Programm in der Größe von VS Code für rund 10.000 Dollar in eine andere Sprache zu übertragen, war bis vor Kurzem undenkbar.
+Der Ledger zeigt, wie man so eine Portierung planbar macht: Jeder Teil des Originals wird gezählt, und für jeden ist festgehalten, was mit ihm passiert ist.
+
+Das lässt sich auf andere Projekte übertragen, etwa auf die Ablösung alter Systeme in Firmen.
+Offen bleibt die Frage, wer so eine Codebasis versteht und pflegt, wenn sie kein Mensch geschrieben hat.
+Solange Agenten die Arbeit erledigen, kostet jede neue Version von VS Code wieder Geld.
+
+== Fazit
+
+RSCode ist technisch beeindruckend, und die Architektur ist klug durchdacht.
+Im Moment ist es aber noch zu instabil, unter Windows ganz besonders.
+
+Einen Nutzen sehe ich vor allem bei Firmen, die mit einem Klon von VS Code ihr eigenes kommerzielles Ökosystem anbieten wollen, so wie Cursor.
+Und in der Methode, mit der hier ein sehr großes Programm von Agenten portiert wurde.
+
+Ich werde das Projekt weiter beobachten und es in ein paar Monaten noch einmal ausprobieren.
