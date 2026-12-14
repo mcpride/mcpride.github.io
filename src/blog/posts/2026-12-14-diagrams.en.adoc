@@ -1,0 +1,167 @@
+= Pictures from text: diagrams in adocBook
+:author: mcpride
+:revdate: 2026-12-14
+:description: Mermaid, PlantUML and Lini in adocBook – without Java, Node.js or a server.
+:page-collection: blog
+:page-tags: adocbook, asciidoc, diagrams, mermaid, plantuml
+:toc: preamble
+:toc-title: Table of Contents
+
+_December 14, 2026_
+
+== Introduction
+
+The xref:2026-12-13-content-collections.adoc[last post] was about how this site got its blog.
+Today it's about something almost every technical documentation needs sooner or later: diagrams.
+
+A flow, an architecture or how components work together is often easier to explain with a picture than with three paragraphs of text.
+But putting a PNG next to the text isn't practical.
+It's soon out of date, and you can't see a change in the diff.
+A diagram that is itself text in the document is better.
+
+With adocBook 0.6, that now works for Mermaid, PlantUML and Lini, and with a Kroki server for many more languages.
+
+== How to write a diagram
+
+A diagram is a code block in the language of the diagram.
+In AsciiDoc, that's `[source,mermaid]`, or shorter `[mermaid]`, like in
+https://docs.asciidoctor.org/diagram-extension/latest/[Asciidoctor Diagram].
+A title like `.From text to picture` is shown above the diagram:
+
+[source,asciidoc]
+------
+.From text to picture
+[mermaid]
+----
+flowchart LR
+  Q[AsciiDoc or Markdown] --> A{adocBook}
+  A -- Mermaid --> B[Pele in the browser]
+  A -- PlantUML, Lini --> S[SVG when building]
+  A -- others --> K[Kroki server] --> S
+----
+------
+
+And this is what it looks like:
+
+.From text to picture
+[mermaid]
+----
+flowchart LR
+  Q[AsciiDoc or Markdown] --> A{adocBook}
+  A -- Mermaid --> B[Pele in the browser]
+  A -- PlantUML, Lini --> S[SVG when building]
+  A -- others --> K[Kroki server] --> S
+----
+
+In Markdown, it's a code block with ```` ```mermaid ````, like on GitHub.
+
+By the way, paragraphs with `[mermaid]` stay text.
+AsciiDoc replaces characters in them, `->` becomes an arrow for example, and that would break the diagram.
+
+== Without Java or Node.js
+
+Diagrams usually need a few more tools:
+PlantUML runs on Java, Mermaid on Node.js or in the browser.
+I wanted adocBook to stay a single program, and the book to work offline.
+So it draws these three languages without any other software:
+
+[cols="1,2,3"]
+|===
+|Language |Drawn by |When
+
+|https://mermaid.js.org/[Mermaid]
+|https://github.com/obsidianmd/pele[Pele]
+|in the browser
+
+|https://plantuml.com/[PlantUML]
+|https://github.com/bjornharrtell/plantuml-rs[plantuml-core]
+|when building
+
+|https://github.com/monfa-red/lini[Lini]
+|https://github.com/monfa-red/lini[Lini]
+|when building
+|===
+
+=== Mermaid
+
+Pele supports the diagram types of Mermaid 12.1 and is bundled with adocBook.
+It's only loaded on pages that have a Mermaid diagram.
+Without JavaScript, you see the source instead.
+
+=== PlantUML
+
+PlantUML diagrams are drawn as SVG by plantuml-core, a port of PlantUML to Rust, when the book is built.
+The SVG goes right into the page.
+`@startuml` and `@enduml` can be left out:
+
+.What happens when building
+[plantuml]
+----
+actor Author
+participant adocBook
+participant "Kroki server" as Kroki
+Author -> adocBook: adocbook build
+adocBook -> adocBook: draw PlantUML and Lini
+adocBook -> Kroki: other diagrams
+Kroki --> adocBook: SVG
+adocBook --> Author: book/
+----
+
+plantuml-core is still young, so not every diagram looks like in PlantUML yet.
+But a lot is already there:
+`!include` reads files like `include::` in AsciiDoc, and the C4 library and the themes of PlantUML are built in, like `!include <C4/C4_Container>`.
+
+=== Lini
+
+Lini is a small language for boxes and arrows, and that's exactly what it's good for:
+
+.A Lini diagram
+[lini]
+----
+|box#adoc| "AsciiDoc"
+|box#book| "adocBook"
+|box#html| "HTML"
+adoc -> book "text"
+book -> html "SVG"
+----
+
+Mermaid and Lini diagrams get the colors of the current theme, the dark one too.
+PlantUML has its own colors.
+
+== More languages with Kroki
+
+https://kroki.io/[Kroki] is a server that knows a great many diagram languages, like Graphviz, D2, Ditaa, BPMN, Nomnoml or Structurizr.
+adocBook sends the diagrams there when the book is built, not the readers' browsers.
+So the book still works offline, and the readers have nothing to do with the server.
+adocBook keeps the finished SVGs in a cache, so a diagram is only sent again when it has changed.
+
+As that means sending the diagrams to someone else, it only happens when you set it:
+
+[source,toml]
+----
+[output.html.diagrams]
+# The server, by default https://kroki.io. You can run your own.
+kroki = "https://kroki.example.com"
+graphviz = "kroki"
+plantuml = "kroki"
+----
+
+The last line sends PlantUML to Kroki as well.
+That's useful when a diagram needs something plantuml-core can't do yet.
+
+== A few details
+
+* The IDs in the SVG get a prefix made from a hash of the diagram.
+  That way they don't collide with the IDs of other diagrams or of the headings, not even on the print page, where all chapters are on one page.
+* If a diagram has an error, adocBook shows it as code and writes a warning to the log.
+  The book is still built.
+* With `mermaid = false` in `[output.html.diagrams]`, a Mermaid block stays code, for example for a preprocessor like `mdbook-mermaid`.
+* If you build adocBook yourself, you can leave out the features `plantuml`, `lini` and `kroki` to make the program smaller.
+
+== Try it
+
+Diagrams are in
+https://github.com/mcpride/adocbook/releases/latest[adocBook 0.6] and later.
+The https://github.com/mcpride/adocbook#diagrams[README] has all the settings.
+adocBook drew the three diagrams in this post itself, and you can find their source on
+https://github.com/mcpride/mcpride.github.io[GitHub].

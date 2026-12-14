@@ -1,0 +1,168 @@
+= Bilder aus Text: Diagramme in adocBook
+:author: mcpride
+:revdate: 2026-12-14
+:description: Mermaid, PlantUML und Lini in adocBook – ohne Java, ohne Node.js und ohne Server.
+:page-collection: blog
+:page-tags: adocbook, asciidoc, diagramme, mermaid, plantuml
+:toc: preamble
+:toc-title: Inhaltsverzeichnis
+
+_14. Dezember 2026_
+
+== Einleitung
+
+Im xref:2026-12-13-content-collections.adoc[letzten Beitrag] ging es darum, wie diese Seite zu ihrem Blog kam.
+Heute geht es um etwas, das in fast jeder technischen Dokumentation früher oder später gebraucht wird: Diagramme.
+
+Ein Ablauf, eine Architektur oder ein Zusammenspiel von Komponenten lässt sich mit einem Bild oft besser erklären als mit drei Absätzen Text.
+Das Bild als PNG neben den Text zu legen, ist aber unpraktisch.
+Es ist schnell veraltet, und eine Änderung sieht man im Diff nicht.
+Besser ist ein Diagramm, das selbst als Text im Dokument steht.
+
+Mit adocBook 0.6 geht das jetzt für Mermaid, PlantUML und Lini, und über einen Kroki-Server für viele weitere Sprachen.
+
+== So schreibt man ein Diagramm
+
+Ein Diagramm ist ein Codeblock in der Sprache des Diagramms.
+In AsciiDoc geht das mit `[source,mermaid]` oder kürzer mit `[mermaid]`, so wie bei
+https://docs.asciidoctor.org/diagram-extension/latest/[Asciidoctor Diagram].
+Ein Titel wie `.Vom Text zum Bild` steht dann über dem Diagramm:
+
+[source,asciidoc]
+------
+.Vom Text zum Bild
+[mermaid]
+----
+flowchart LR
+  Q[AsciiDoc oder Markdown] --> A{adocBook}
+  A -- Mermaid --> B[Pele im Browser]
+  A -- PlantUML, Lini --> S[SVG beim Bauen]
+  A -- andere --> K[Kroki-Server] --> S
+----
+------
+
+Und so sieht das aus:
+
+.Vom Text zum Bild
+[mermaid]
+----
+flowchart LR
+  Q[AsciiDoc oder Markdown] --> A{adocBook}
+  A -- Mermaid --> B[Pele im Browser]
+  A -- PlantUML, Lini --> S[SVG beim Bauen]
+  A -- andere --> K[Kroki-Server] --> S
+----
+
+In Markdown ist es ein Codeblock mit ```` ```mermaid ````, wie man es von GitHub kennt.
+
+Absätze mit `[mermaid]` bleiben übrigens Text.
+AsciiDoc ersetzt darin Zeichen, aus `->` wird zum Beispiel ein Pfeil, und danach wäre das Diagramm kaputt.
+
+== Ohne Java, ohne Node.js
+
+Für Diagramme braucht man meist noch ein paar Werkzeuge mehr:
+PlantUML läuft mit Java, Mermaid mit Node.js oder im Browser.
+Ich wollte, dass adocBook ein einzelnes Programm bleibt und das Buch auch offline funktioniert.
+Deshalb zeichnen es diese drei Sprachen ohne weitere Software:
+
+[cols="1,2,3"]
+|===
+|Sprache |Gezeichnet von |Wann
+
+|https://mermaid.js.org/[Mermaid]
+|https://github.com/obsidianmd/pele[Pele]
+|im Browser
+
+|https://plantuml.com/[PlantUML]
+|https://github.com/bjornharrtell/plantuml-rs[plantuml-core]
+|beim Bauen
+
+|https://github.com/monfa-red/lini[Lini]
+|https://github.com/monfa-red/lini[Lini]
+|beim Bauen
+|===
+
+=== Mermaid
+
+Pele kann die Diagrammtypen von Mermaid 12.1 und steckt in adocBook mit drin.
+Geladen wird es nur auf Seiten, die auch ein Mermaid-Diagramm haben.
+Ohne JavaScript sieht man stattdessen den Quelltext.
+
+=== PlantUML
+
+PlantUML-Diagramme zeichnet plantuml-core, ein Nachbau von PlantUML in Rust, beim Bauen als SVG.
+Das SVG landet direkt in der Seite.
+`@startuml` und `@enduml` kann man weglassen:
+
+.Was beim Bauen passiert
+[plantuml]
+----
+actor Autor
+participant adocBook
+participant "Kroki-Server" as Kroki
+Autor -> adocBook: adocbook build
+adocBook -> adocBook: PlantUML und Lini zeichnen
+adocBook -> Kroki: andere Diagramme
+Kroki --> adocBook: SVG
+adocBook --> Autor: book/
+----
+
+plantuml-core ist noch jung, deshalb sieht nicht jedes Diagramm schon genauso aus wie in PlantUML.
+Dafür ist schon vieles dabei:
+`!include` liest Dateien wie `include::` in AsciiDoc, und die C4-Bibliothek und die Themes von PlantUML sind mit eingebaut, zum Beispiel `!include <C4/C4_Container>`.
+
+=== Lini
+
+Lini ist eine kleine Sprache für Kästen und Pfeile, und genau dafür reicht sie auch:
+
+.Ein Lini-Diagramm
+[lini]
+----
+|box#adoc| "AsciiDoc"
+|box#book| "adocBook"
+|box#html| "HTML"
+adoc -> book "Text"
+book -> html "SVG"
+----
+
+Mermaid- und Lini-Diagramme bekommen die Farben des aktuellen Themes, also auch im dunklen Theme.
+PlantUML bringt eigene Farben mit.
+
+== Noch mehr Sprachen mit Kroki
+
+https://kroki.io/[Kroki] ist ein Server, der sehr viele Diagrammsprachen kennt, zum Beispiel Graphviz, D2, Ditaa, BPMN, Nomnoml oder Structurizr.
+adocBook schickt die Diagramme beim Bauen dorthin, nicht erst die Browser der Leser.
+Das Buch funktioniert also auch dann offline, und die Leser haben mit dem Server nichts zu tun.
+Die fertigen SVGs merkt sich adocBook in einem Cache, ein Diagramm geht nur dann noch einmal raus, wenn es sich geändert hat.
+
+Weil die Diagramme dabei an jemand anderen gehen, passiert das nur, wenn man es selbst einstellt:
+
+[source,toml]
+----
+[output.html.diagrams]
+# Der Server, sonst https://kroki.io. Man kann auch einen eigenen betreiben.
+kroki = "https://kroki.example.com"
+graphviz = "kroki"
+plantuml = "kroki"
+----
+
+Die letzte Zeile schickt auch PlantUML an Kroki.
+Das ist sinnvoll, wenn ein Diagramm etwas braucht, das plantuml-core noch nicht kann.
+
+== Ein paar Kleinigkeiten
+
+* Die IDs im SVG bekommen ein Präfix, das aus einem Hash des Diagramms entsteht.
+  So kommen sie sich nicht mit den IDs anderer Diagramme oder der Überschriften in die Quere, auch nicht auf der Druckseite, wo alle Kapitel auf einer Seite stehen.
+* Hat ein Diagramm einen Fehler, zeigt adocBook es als Code und schreibt eine Warnung ins Log.
+  Das Buch wird trotzdem gebaut.
+* Mit `mermaid = false` in `[output.html.diagrams]` bleibt ein Mermaid-Block Code, zum Beispiel für einen Präprozessor wie `mdbook-mermaid`.
+* Wer adocBook selbst baut, kann die Features `plantuml`, `lini` und `kroki` weglassen, dann wird das Programm kleiner.
+
+== Ausprobieren
+
+Die Diagramme gibt es ab
+https://github.com/mcpride/adocbook/releases/latest[adocBook 0.6].
+Alle Einstellungen stehen in der
+https://github.com/mcpride/adocbook#diagrams[README].
+Die drei Diagramme in diesem Beitrag hat adocBook selbst gezeichnet, den Quelltext dazu findet man auf
+https://github.com/mcpride/mcpride.github.io[GitHub].
