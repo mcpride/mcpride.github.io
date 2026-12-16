@@ -1,0 +1,89 @@
+= Susi the CAT
+
+My program "Susi" is a tool for translating software.
+In this context, CAT stands for both the animal and _computer-assisted translation_: Susi doesn't translate by itself, it helps you translate the texts of a program, like menus, dialogs and messages, quickly, consistently and without breaking anything.
+
+Susi might be able to replace Sisulizer 4, which is no longer developed.
+It opens and saves Sisulizer's project files (`.slp`) directly, and its window is arranged in a similar way.
+Both programs can even take turns working on the same project.
+
+image::../../images/susi-main-window.jpg[The main window of Susi]
+
+== What it does
+
+* A table shows all texts of a program, the original next to its translations.
+  Colours show what's translated, what's missing and what has changed since last time.
+  Filters show, for example, only the texts translated in the last seven days.
+* The validation finds missing placeholders, tags and punctuation, texts that are too long, and plural forms a language needs.
+* A translation memory remembers translations and suggests them again for equal or similar texts.
+* Texts can be translated with https://www.deepl.com/[DeepL], or without an API with a chat assistant like Microsoft 365 Copilot, by copy and paste.
+  Placeholders and tags stay protected.
+* Screenshots show where a text appears and how much room it has.
+  UI tests like Playwright can supply them automatically.
+* Translators can work through GitLab or GitHub without knowing git: Susi gets the project, saves the changes in a branch of their own and opens a merge request or pull request.
+* Texts can be exported to Excel, CSV, XLIFF or TMX and imported again, for example for external translators.
+* Pictures and other binary data in `.resx` files can be translated, too.
+* The user interface is in English and German, with a help that `F1` opens for the dialog that's currently open.
+
+== What it translates
+
+* .NET RESX and UWP/WinUI resources (`.resx`, `.resw`)
+* JSON (i18next, ngx-translate)
+* PO/gettext (`.po`, `.pot`, also compiled to `.mo`)
+* Java resource bundles (`.properties`)
+* Android string resources (`strings.xml`)
+* Flutter ARB, WebExtension messages and Qt Linguist (`.ts`)
+* TSV catalogs, the format of Susi's own translations
+* Markdown and AsciiDoc documents, paragraph by paragraph
+
+Many of them aren't supported by Sisulizer.
+Other Sisulizer source types stay in the project, but Susi doesn't read or write them.
+
+== Getting started
+
+Susi needs no installation.
+Download the archive for Windows, Linux or macOS from the https://github.com/mcpride/susi-the-cat/releases/latest[latest release] and unpack it into a directory of your choice.
+It contains the desktop application `susi`, the command line program `susi-cli` and the help.
+
+Start `susi` and open a Sisulizer project with _File › Open…_, or create a new one with _File › New project…_.
+
+== In the build pipeline
+
+`susi-cli` understands the commands and options of `SlMake`, Sisulizer's command line, so existing build scripts keep working:
+
+[source,sh]
+----
+susi-cli scan create -w app.slp
+susi-cli validate -lang:de -w app.slp
+susi-cli export open.xlsx -lang:de;fr -status:untranslated app.slp
+----
+
+`validate` can also write its result as a JUnit report, which GitLab shows in the merge request.
+
+== With AI agents
+
+`susi-cli mcp` starts a server for the https://modelcontextprotocol.io/[Model Context Protocol].
+With it, an AI agent, for example in VS Code, can open a project, read the texts that aren't translated yet, enter translations and validate them:
+
+[source,json]
+----
+{ "servers": { "susi": { "command": "susi-cli", "args": ["mcp"] } } }
+----
+
+Its translations get the status _Auto translated_, and a person reviews them in Susi afterwards.
+The agent gets screenshots as images, so it can see where a text appears before translating it.
+
+== How it works
+
+Susi is written in Rust.
+The user interface uses https://github.com/emilk/egui[egui], the MCP server https://github.com/modelcontextprotocol/rust-sdk[rmcp].
+Whatever Susi doesn't know in an `.slp` file is kept when it saves.
+The tests read and write more than 200 anonymized Sisulizer projects of all source types, and what a recent Sisulizer wrote must come out the same, byte for byte.
+
+Susi's own German texts and the German help are translated with Susi.
+
+== Links
+
+* https://github.com/mcpride/susi-the-cat[Source code on GitHub], under the MIT or Apache-2.0 license
+* https://mcpride.github.io/susi-the-cat/[User guide], in English and German
+* https://github.com/mcpride/susi-the-cat/releases[Releases] for Windows, Linux and macOS

@@ -1,0 +1,114 @@
+= Susi the CAT: keep translating Sisulizer projects
+:author: mcpride
+:revdate: 2026-12-16
+:description: Why I wrote a translation tool in Rust and what it can do by now.
+:page-collection: blog
+:page-tags: susi, rust, localization, sisulizer, mcp, l10n, i18n
+:toc: preamble
+:toc-title: Table of Contents
+
+_December 16, 2026_
+
+== Introduction
+
+After xref:../../projects/adocbook/index.adoc[adocBook], there's a second project I've been working on in Rust over the last few weeks: xref:../../projects/susi-the-cat/index.adoc[Susi the CAT].
+Susi is a tool for translating software, that is, the menus, dialogs and messages of a program.
+
+Unlike adocBook, Susi didn't come from curiosity, but from a real need.
+
+== Why a new translation tool?
+
+We've been translating our software with Sisulizer 4 for years.
+Sisulizer reads the texts from the source files of a program, shows them in a table next to their translations and writes the translated files from them.
+On top of that, it has a translation memory, validation, exchange through Excel and, with `SlMake`, a command line for the build pipeline.
+
+Sadly, Sisulizer is no longer developed, after one of its founders and authors died in 2020.
+But for our production, we still need a tool that can do the same.
+And we didn't want to start from scratch: our existing Sisulizer projects (`.slp`) had to keep working.
+
+That gave Susi its goals:
+
+* It opens and saves Sisulizer's project files directly, without import and export.
+* The user interface is modelled on Sisulizer's, so that our colleague who looks after the translations finds her way around right away.
+* A command line understands the commands of `SlMake`, so the build scripts can stay as they are.
+* And because it's 2026: an interface for AI agents.
+
+== Why "Susi"?
+
+The name comes from Sisulizer: "Sisu" becomes "Susi".
+CAT has two meanings: it stands for _computer-assisted translation_, which is what tools like this are called, and for the animal.
+
+That's why a cat is also the program's icon: a cat's head shaped like a speech bubble.
+It also sits at the top right of the main window, blinks now and then, moves its ears and meows when you click it.
+
+image::../../images/susi-main-window.jpg[The main window of Susi]
+
+== The most important rule: don't break anything
+
+A tool that edits someone else's project files mustn't lose anything in them.
+So whatever Susi doesn't know in an `.slp` file is kept when it saves, and Sisulizer can still open the project afterwards.
+
+So that I can rely on this, the tests run against more than 200 real Sisulizer projects of all source types.
+Before they went into the repository, I anonymized them: every word is replaced by a pseudo word of the same length, case and script, and pictures by random data.
+Only the structure of the format remains, and that's exactly what's tested.
+What a recent Sisulizer wrote, Susi must write again, byte for byte.
+
+For .NET resources, including pictures and binary data, the tests also compare what Susi builds with what Sisulizer itself built from them.
+
+== More than a rebuild
+
+Once the basics were in place, a few things came along that Sisulizer can't do:
+
+* *New formats.* Besides .NET RESX, JSON and gettext, Susi also translates Flutter ARB, WebExtension messages, Qt Linguist and Android resources.
+  And Markdown and AsciiDoc documents, paragraph by paragraph.
+* *A git workflow for translators.* Translators don't need to know git: three commands get the project, save the changes in a branch of their own and open a merge request in GitLab or a pull request in GitHub.
+* *Machine translation.* Susi translates with DeepL, or without an API with a chat assistant like Microsoft 365 Copilot, by copy and paste.
+  Placeholders like `{0}` or `%s` are protected, so they don't get lost in the translation.
+* *Screenshots.* They show where a text appears in the program and how much room it has.
+  UI tests, for example with Playwright, can supply them automatically.
+* *Validation for JUnit.* The validation results show up as a test report right in GitLab's merge request.
+
+== AI agents as translators
+
+`susi-cli mcp` starts a server for the https://modelcontextprotocol.io/[Model Context Protocol].
+With it, an AI agent, for example in VS Code, can open a project, read the open texts, enter translations, validate and save them.
+It gets screenshots as images, so it can see where a text appears before translating it.
+
+Still, a person has the last word.
+The agent's translations get the status _Auto translated_, and only once someone has reviewed them in Susi do they count as done.
+If the user interface saves the project while the agent is working on it, Susi notices and doesn't overwrite anything.
+
+== Susi translates itself
+
+Susi's user interface is in English and German, and Susi maintains the German texts itself, in a Susi project of its own.
+The same goes for the user guide: it's written in English, built with mdBook, and the German version is made with Susi from the Markdown pages.
+
+That way I quickly notice when something is awkward, because I'm a user myself.
+
+== Six weeks, 46 releases
+
+The first commit is from November 3.
+Since then, there have been 46 releases, the latest being version 0.33.1.
+
+That's possible thanks to a pipeline I set up from the start: every commit follows the https://www.conventionalcommits.org/[Conventional Commits], and https://semantic-release.gitbook.io/[semantic-release] derives the next version from them.
+When a merge into `main` brings a new feature or a fix, release notes, programs for Windows, Linux and macOS with their SBOMs, and the online help are created automatically.
+
+== What's next
+
+Next, Susi has to prove itself in everyday use, on our real projects.
+
+And there's an idea for a second user interface: an extension for VS Code that also runs in the browser on vscode.dev.
+Susi's core compiles to WebAssembly for that without any changes.
+Whether a second user interface is worth maintaining for good is still open, though.
+
+== Try it
+
+If you translate software with Sisulizer or are looking for a tool for one of the other formats, give Susi a try.
+It needs no installation: download the archive from the https://github.com/mcpride/susi-the-cat/releases/latest[latest release], unpack it, start it.
+
+WARNING: Susi is still young.
+Before using it on real projects, do a trial run with copies.
+
+How to get started is on the xref:../../projects/susi-the-cat/index.adoc[project page] and in the https://mcpride.github.io/susi-the-cat/[user guide].
+The source code is on https://github.com/mcpride/susi-the-cat[GitHub], under the MIT or Apache-2.0 license.
+I'm happy about feedback, issues and pull requests.

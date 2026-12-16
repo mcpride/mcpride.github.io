@@ -13,5 +13,6 @@
 
 - [adocBook](./projects/adocbook/index.adoc)
 - [Editorial-Theme](./projects/adocbook-editorial-theme/index.adoc)
+- [Susi the CAT](./projects/susi-the-cat/index.adoc)
 
 [Impressum](impressum.adoc)

@@ -1,0 +1,89 @@
+= Susi the CAT
+
+Mein Programm "Susi" ist ein Werkzeug, um Software zu übersetzen.
+Dabei steht CAT zweideutig für die Katze und _computer-assisted translation_: Susi übersetzt nicht selbst, sondern hilft dabei, die Texte eines Programms, also Menüs, Dialoge und Meldungen, schnell, einheitlich und ohne Fehler zu übersetzen.
+
+Susi kann eventuell Sisulizer 4 ersetzen, das nicht mehr weiterentwickelt wird.
+Es öffnet und speichert die Projektdateien von Sisulizer (`.slp`) direkt, und sein Fenster ist ähnlich aufgebaut.
+Beide Programme können sogar abwechselnd am selben Projekt arbeiten.
+
+image::../../images/susi-main-window.jpg[Das Hauptfenster von Susi]
+
+== Was es kann
+
+* Eine Tabelle zeigt alle Texte eines Programms, das Original neben den Übersetzungen.
+  Farben zeigen, was übersetzt ist, was noch fehlt und was sich seit dem letzten Mal geändert hat.
+  Filter zeigen zum Beispiel nur die Texte, die in den letzten sieben Tagen übersetzt wurden.
+* Die Prüfung findet fehlende Platzhalter, Tags, Satzzeichen und zu lange Texte, und auch Pluralformen, die eine Sprache braucht.
+* Ein Translation Memory merkt sich Übersetzungen und schlägt sie für gleiche oder ähnliche Texte wieder vor.
+* Texte lassen sich mit https://www.deepl.com/[DeepL] übersetzen, oder ohne API mit einem Chat-Assistenten wie Microsoft 365 Copilot, per Kopieren und Einfügen.
+  Platzhalter und Tags bleiben dabei geschützt.
+* Screenshots zeigen, wo ein Text erscheint und wie viel Platz er hat.
+  UI-Tests wie Playwright können sie automatisch liefern.
+* Übersetzer können über GitLab oder GitHub arbeiten, ohne Git zu kennen: Susi holt das Projekt, speichert die Änderungen in einem eigenen Branch und legt einen Merge Request oder Pull Request an.
+* Texte lassen sich als Excel, CSV, XLIFF oder TMX exportieren und wieder importieren, etwa für externe Übersetzer.
+* Bilder und andere Binärdaten in `.resx`-Dateien lassen sich ebenfalls übersetzen.
+* Die Oberfläche gibt es auf Deutsch und Englisch, mit einer Hilfe, die `F1` passend zum gerade offenen Dialog öffnet.
+
+== Was es übersetzt
+
+* .NET RESX und UWP/WinUI-Ressourcen (`.resx`, `.resw`)
+* JSON (i18next, ngx-translate)
+* PO/gettext (`.po`, `.pot`, übersetzt auch zu `.mo`)
+* Java Resource Bundles (`.properties`)
+* Android-String-Ressourcen (`strings.xml`)
+* Flutter ARB, WebExtension-Messages und Qt Linguist (`.ts`)
+* TSV-Kataloge, das Format von Susis eigenen Übersetzungen
+* Markdown- und AsciiDoc-Dokumente, Absatz für Absatz
+
+Viele davon kennt Sisulizer nicht.
+Andere Quelltypen von Sisulizer bleiben im Projekt erhalten, Susi liest und schreibt sie aber nicht.
+
+== Erste Schritte
+
+Susi braucht keine Installation.
+Lade das Archiv für Windows, Linux oder macOS aus dem https://github.com/mcpride/susi-the-cat/releases/latest[neuesten Release] herunter und entpacke es in ein Verzeichnis deiner Wahl.
+Darin liegen die Desktop-Anwendung `susi`, das Kommandozeilenprogramm `susi-cli` und die Hilfe.
+
+Starte `susi` und öffne ein Sisulizer-Projekt mit _Datei › Öffnen…_, oder lege mit _Datei › Neues Projekt…_ ein neues an.
+
+== In der Build-Pipeline
+
+`susi-cli` versteht die Befehle und Optionen von `SlMake`, der Kommandozeile von Sisulizer, sodass bestehende Build-Skripte weiter funktionieren:
+
+[source,sh]
+----
+susi-cli scan create -w app.slp
+susi-cli validate -lang:de -w app.slp
+susi-cli export offen.xlsx -lang:de;fr -status:untranslated app.slp
+----
+
+`validate` kann das Ergebnis auch als JUnit-Bericht schreiben, den GitLab im Merge Request anzeigt.
+
+== Mit KI-Agenten
+
+`susi-cli mcp` startet einen Server für das https://modelcontextprotocol.io/[Model Context Protocol].
+Damit kann ein KI-Agent, etwa in VS Code, ein Projekt öffnen, die noch nicht übersetzten Texte lesen, Übersetzungen eintragen und sie prüfen:
+
+[source,json]
+----
+{ "servers": { "susi": { "command": "susi-cli", "args": ["mcp"] } } }
+----
+
+Seine Übersetzungen bekommen den Status _Automatisch übersetzt_, ein Mensch prüft sie danach in Susi.
+Screenshots bekommt der Agent als Bild, so sieht er vor dem Übersetzen, wo ein Text steht.
+
+== Wie es funktioniert
+
+Susi ist in Rust geschrieben.
+Die Oberfläche nutzt https://github.com/emilk/egui[egui], der MCP-Server https://github.com/modelcontextprotocol/rust-sdk[rmcp].
+Was Susi in einer `.slp`-Datei nicht kennt, bleibt beim Speichern erhalten.
+Die Tests lesen und schreiben über 200 anonymisierte Sisulizer-Projekte aller Quelltypen, und was ein aktuelles Sisulizer geschrieben hat, muss Byte für Byte gleich herauskommen.
+
+Susis eigene deutsche Texte und die deutsche Hilfe werden mit Susi übersetzt.
+
+== Links
+
+* https://github.com/mcpride/susi-the-cat[Quellcode auf GitHub], unter der MIT- oder Apache-2.0-Lizenz
+* https://mcpride.github.io/susi-the-cat/[Benutzerhandbuch], auf Englisch und Deutsch
+* https://github.com/mcpride/susi-the-cat/releases[Releases] für Windows, Linux und macOS
